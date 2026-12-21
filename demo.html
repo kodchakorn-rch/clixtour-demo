@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เดโมทัวร์โฮลเซล ฮาร์บิน</title>
+<meta name="claude:search" content="One-page demo cheat sheet for a tour-agency back-office system, following one wholesale tour booking for three travellers from web booking to trip closed. Shows the demo path step by step, where the money goes, document numbers and notes to know before presenting. Purple and white printable A4 sheet, like a sales demo script or presenter crib sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160d2e);--ink:light-dark(#1d1533,#f1ecff);--soft:light-dark(#5e5478,#bdb2dc);--line:light-dark(#e4dcf5,#35275c);--panel:light-dark(#f5f0ff,#21153f);--pu:#6a2fd6;--pk:#e8317a;--ok:light-dark(#1f8a5b,#5fd49c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,Sarabun,Tahoma,sans-serif;line-height:1.1;margin:0}
+.band{padding-block:clamp(22px,3.2vw,44px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+a{color:inherit}
+small,.note{color:var(--soft);font-size:13.5px}
+
+header{background:var(--pu);color:#fff}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:56px;height:56px;border-radius:14px;background:#fff;padding:3px}
+.brand b{font:700 20px Prompt,sans-serif;display:block}
+.brand span{font-size:14px;opacity:.85}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{background:#fff;color:var(--pu);text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px}
+header h1{font-size:clamp(30px,4.6vw,50px);margin:22px 0 10px;color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:16px;opacity:.95}
+.facts b{font-weight:700}
+
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px;counter-reset:s}
+.st{background:var(--panel);border-radius:16px;padding:14px 14px 16px;counter-increment:s;position:relative}
+.st::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pu);color:#fff;font:700 15px Prompt,sans-serif;margin-bottom:8px}
+.st.key::before{background:var(--pk)}
+.st h3{font-size:17px;margin-bottom:4px}
+.st p{margin:0;font-size:14.5px;line-height:1.45}
+.st .say{display:block;margin-top:8px;font-size:14px;color:var(--pk);font-weight:600}
+.st code{font:600 13.5px Sarabun,sans-serif;background:var(--bg);border-radius:6px;padding:1px 6px;white-space:nowrap}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}
+.sub{margin:-6px 0 14px;color:var(--soft)}
+
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+.money .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;align-items:center;gap:10px;margin:9px 0;font-size:15px}
+.bar{height:26px;border-radius:7px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.money .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:2px solid var(--line)}
+.big b{font:700 clamp(34px,4vw,46px) Prompt,sans-serif;color:var(--pk);line-height:1}
+.docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0;padding:0;list-style:none}
+.docs li{border-bottom:1px solid var(--line);padding:6px 0;font-size:14.5px}
+.docs li b{display:block;font-size:16px}
+
+.sell{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sell div{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.sell b{display:block;font:700 16px Prompt,sans-serif;margin-bottom:3px;color:var(--pu)}
+:root[data-theme=dark] .sell b{color:#b896ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sell b{color:#b896ff}}
+.sell p{margin:0;font-size:14.5px}
+
+.warn{background:var(--panel)}
+.warn ul{margin:0;padding-left:1.2em;columns:2;column-gap:32px}
+.warn li{break-inside:avoid;margin-bottom:8px;font-size:14.5px}
+.warn li b{color:var(--pk)}
+footer{padding:14px max(5vw,16px);font-size:13px;color:var(--soft);text-align:center}
+
+@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.sell{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:560px){.flow,.sell,.docs{grid-template-columns:minmax(0,1fr)}.warn ul{columns:1}.money .row{grid-template-columns:7.5em minmax(0,1fr) 5.5em;font-size:14px}}
+@page{size:A4;margin:8mm}
+@media print{:root{color-scheme:light}body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding:10px 0}.links{display:none}header{padding:12px 14px!important;border-radius:10px}header h1{font-size:26px;margin:8px 0 4px}.flow{grid-template-columns:repeat(4,1fr);gap:6px}.st{padding:8px}.st p,.st .say,.docs li,.sell p,.warn li{font-size:11px}.st h3{font-size:13px}h2{font-size:17px;margin-bottom:6px}.two{grid-template-columns:1.15fr 1fr;gap:16px}.sell{grid-template-columns:repeat(3,1fr);gap:6px}.sell div{padding:6px 8px}.big b{font-size:28px}.money .row{margin:4px 0;font-size:11px}.bar{height:16px}.warn ul{columns:2}footer{padding:4px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="in">
+  <div class="top">
+   <div class="brand"><img src="brand/logo.png" alt="โลโก้ BBT Tour"><div><b>BBT Tour</b><span>ร้านเดโมบนระบบ ClixTourAgency</span></div></div>
+   <nav class="links">
+    <a href="https://agency-tour-tester.clixworks.co/p/3b0e3450-8dca-4eb1-a7c7-1c9b823a5ae4">หน้าโปรแกรม</a>
+    <a href="https://agency-tour-tester.clixworks.co/app/orders/aef1a47b-2cd1-4970-b465-28e87dd36892">ใบจอง BK-0007</a>
+    <a href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b">ทริป TRIP-0010</a>
+   </nav>
+  </div>
+  <h1>ทัวร์โฮลเซล 1 ทริป จากลูกค้าจองหน้าเว็บจนจบทริป</h1>
+  <div class="facts">
+   <span><b>JHBXRB2</b> ฮาร์บิน เทศกาลแกะสลักน้ำแข็ง 7 วัน 5 คืน · บิน XJ</span>
+   <span>เดินทาง <b>8–14 ม.ค. 70</b></span>
+   <span>โฮลเซล <b>ทดสอบ wholesale</b> (ต่อ API)</span>
+   <span>ลูกค้า <b>3 ท่าน</b> · ห้อง Triple</span>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in">
+  <h2>ทางเดินเดโม 8 ขั้น</h2>
+  <p class="sub">เปิดตามลำดับนี้ บรรทัดสีชมพูคือประโยคที่พูดกับลูกค้า · ขั้นสีชมพูคือจุดขายหลัก</p>
+  <div class="flow">
+   <div class="st"><h3>โปรแกรมเข้ามาเอง</h3><p>เมนู โปรแกรม › ค้นหา <code>JHBXRB2</code> เห็น 14 รอบ ราคา ที่นั่งว่าง คอม 700/ที่นั่ง</p><span class="say">"ไม่ต้องพิมพ์ทัวร์เอง ราคากับที่นั่งสดจากโฮลเซล"</span></div>
+   <div class="st"><h3>ลูกค้าจองหน้าเว็บ</h3><p>3 ผู้ใหญ่ · Triple · แนบพาสปอร์ต › ได้ <code>BK-2026-0007</code> ส่งถึงโฮลเซลทันที</p><span class="say">"ไม่ต้องส่งไลน์หาโฮลเซลแล้ว"</span></div>
+   <div class="st key"><h3>โฮลเซลยืนยัน</h3><p>ระบบสร้าง <code>TRIP-2026-0010</code> และใบแจ้งหนี้ <code>IV-2026-12-0009</code> ให้เอง</p><span class="say">"ร้านไม่ต้องสร้างแฟ้มทริปเอง"</span></div>
+   <div class="st"><h3>ผู้เดินทาง ห้อง อาหาร</h3><p>ลากรูปพาสปอร์ต › 3 คนเข้าห้อง TRP 3/3 › ฟ้าใสแพ้ถั่วลิสง</p><span class="say">"ข้อมูลไปเนมแท็กกับ Name list เอง"</span></div>
+   <div class="st key"><h3>รับสลิปลูกค้า</h3><p>เมนู รับสลิป › ลากสลิป › ระบบอ่านยอด 113,697 จับคู่ใบแจ้งหนี้ › ออก <code>RC-2026-12-0008</code></p><span class="say">"ไม่ต้องไล่หาว่าสลิปนี้ของใคร"</span></div>
+   <div class="st key"><h3>โอนโฮลเซลยอดสุทธิ</h3><p>แท็บโฮลเซล › ใบแจ้งหนี้ <code>INV-2569-0001</code> หักคอมแล้ว 111,597 › ขึ้น "ชำระแล้ว" พร้อมใบเสร็จโฮลเซล <code>RCP-2569-0001</code></p><span class="say">"คอมไม่ต้องรอโฮลเซลโอนคืน ใบเสร็จโฮลเซลก็เข้ามาในทริปเอง"</span></div>
+   <div class="st"><h3>คอมและ 50 ทวิ</h3><p>คอม 700 × 3 = 2,100 › ออก 50 ทวิ <code>เล่ม 2569 เลขที่ 5</code> ระบบเติมยอดให้</p><span class="say">"พิมพ์ฟอร์ม 50 ทวิ ได้ทันที"</span></div>
+   <div class="st"><h3>ปิดงาน</h3><p>คอมเซล 600 จ่ายแล้ว · เนมแท็ก · ใบนัด · ภาพ › ความพร้อม 9/9 › จบทริป</p><span class="say">"ดูได้ทันทีว่าทริปไหนยังขาดอะไร"</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in two">
+  <div class="money">
+   <h2>เงินของทริปนี้ไปไหน</h2>
+   <div class="row"><span>ลูกค้าจ่ายร้าน</span><div class="bar"><i style="width:100%;background:var(--pu)"></i></div><span class="v">113,697</span></div>
+   <div class="row"><span>ร้านโอนโฮลเซล</span><div class="bar"><i style="width:98.15%;background:#9a7ce0"></i></div><span class="v">111,597</span></div>
+   <div class="row"><span>คอมที่ร้านได้</span><div class="bar"><i style="width:100%;background:var(--pk)"></i></div><span class="v">2,100</span></div>
+   <div class="row"><span>จ่ายคอมเซล</span><div class="bar"><i style="width:28.57%;background:#f39abd"></i></div><span class="v">−600</span></div>
+   <div class="big"><b>1,500 บาท</b><span>กำไรร้าน (คอม 2,100 − คอมเซล 600) เพราะขายราคาเดียวกับโฮลเซล</span></div>
+   <p class="note">สองแถวล่างใช้สเกลของยอดคอม 2,100 · ในรายงานกำไรต่อทริปให้เลือกเดือน ม.ค. 70</p>
+  </div>
+  <div>
+   <h2>เลขที่ต้องเปิดให้ดู</h2>
+   <ul class="docs">
+    <li><b>BK-2026-0007</b>ใบจองจากหน้าเว็บ · ยืนยันแล้ว</li>
+    <li><b>TRIP-2026-0010</b>การเดินทาง · จบทริปแล้ว</li>
+    <li><b>IV-2026-12-0009</b>ใบแจ้งหนี้ลูกค้า 113,697</li>
+    <li><b>RC-2026-12-0008</b>ใบเสร็จ 113,697</li>
+    <li><b>INV-2569-0001</b>ใบแจ้งหนี้โฮลเซล 111,597 (ชำระแล้ว)</li>
+    <li><b>RCP-2569-0001</b>ใบเสร็จจากโฮลเซล</li>
+    <li><b>50 ทวิ 2569/5</b>ภ.ง.ด.53 · 3% = 3,347.91</li>
+    <li><b>ผู้เดินทาง</b>สมชาย (ผู้จอง) · สมศรี · ฟ้าใส รักเที่ยว</li>
+    <li><b>เซล</b>พนักงาน โบว์ ทดสอบ1 · 200/ท่าน</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <h2>ถ้าลูกค้าถาม "แล้วโฮลเซลที่ไม่ได้ต่อ API ล่ะ?"</h2>
+  <div class="sell">
+   <div><b>สร้างทริปเองได้</b><p>เปิด <strong>TRIP-2026-0009</strong> เป็นเคสเดียวกันที่สร้างเองจากเมนู การเดินทาง › สร้างการเดินทาง</p></div>
+   <div><b>เก็บเงินแบ่งงวด</b><p>ใบแจ้งหนี้ IV-2026-12-0008 มัดจำ 30,000 + ส่วนที่เหลือ 83,697 · ลูกค้าจ่ายผ่านลิงก์ QR เอง</p></div>
+   <div><b>บันทึกคอมรับคืน</b><p>โอนโฮลเซลเต็ม 113,697 แล้วบันทึกคอม 2,100 ที่โฮลเซลโอนคืนทีหลัง · 50 ทวิ เล่ม 2569/4</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band warn">
+ <div class="in">
+  <h2>รู้ไว้ก่อนเปิดจอ</h2>
+  <ul>
+   <li><b>ลูกค้าสมชายมี 2 ทริป</b> · 0009 สร้างเองระหว่างรอโฮลเซล · ในงานจริงจะมีแค่ 0010</li>
+   <li><b>แท็บโฮลเซลมีป้ายไม่ตรงกัน</b> · ใบแจ้งหนี้ INV-2569-0001 ขึ้น "ชำระแล้ว" และมีใบเสร็จ RCP-2569-0001 แล้ว แต่กรอบสลิปด้านล่างยังขึ้น "รอโฮลเซลตรวจ" · ชี้ที่ใบแจ้งหนี้กับใบเสร็จ ถ้าลูกค้าถามให้ตอบว่าโฮลเซลบันทึกรับเงินจากฝั่งเขา</li>
+   <li><b>TRIP-0010 ขึ้น "ยังไม่ระบุประเภท"</b> · ทริปที่มาจากใบจองไม่ได้ตั้งเป็นต่างประเทศ และในหน้าทริปไม่มีที่แก้</li>
+   <li><b>ทริปขึ้น "7 วัน 6 คืน"</b> · ระบบนับจากวันไปถึงวันกลับ เพราะบินคืนแรก ส่วนโปรแกรมเขียน 5 คืน</li>
+   <li><b>ใบแจ้งหนี้พิมพ์ชื่อบัญชี "Bow Travels"</b> · ชื่อเดิม แก้ได้ที่ ข้อมูลบริษัท › บัญชีรับเงิน</li>
+   <li><b>ข้อมูลทั้งหมดเป็นของสมมติ</b> · พาสปอร์ตและสลิปมีลายน้ำ "ตัวอย่าง" · เลขผู้เสียภาษีโฮลเซลเป็นเลขสมมติ</li>
+  </ul>
+ </div>
+</section>
+
+<footer>เคสเดโมทำไว้ 17–18 ธ.ค. 2569 บนร้านทดสอบ · ห้ามโอนเงินจริงและห้ามกรอกข้อมูลจริงในร้านทดสอบ</footer>
+</body>
+</html>

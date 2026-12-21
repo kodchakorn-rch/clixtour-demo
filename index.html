@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClixTourAgency · เดโมระบบสำหรับบริษัททัวร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --p:#5b3fd6; --p2:#7c5cf5; --pl:#efeafe; --ink:#1d1736; --mut:#5f5a78;
+    --line:#e4e0f2; --ok:#16a06b; --okl:#e3f6ee; --bad:#d64545; --badl:#fdecec; --warn:#e07a1f; --bg:#f6f5fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#15122a;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink)}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+  .slide{position:absolute;inset:0;background:var(--bg);border-radius:14px;overflow:hidden;padding:48px 68px;display:none;flex-direction:column}
+  .slide.active{display:flex}
+  .kicker{font-size:15px;font-weight:600;color:var(--p);letter-spacing:.04em;margin-bottom:6px}
+  h1{font-size:54px;line-height:1.2;font-weight:700}
+  h2{font-size:36px;line-height:1.25;font-weight:700;margin-bottom:18px}
+  p.lead{font-size:21px;color:var(--mut);line-height:1.6}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card h3{font-size:19px;margin-bottom:6px}
+  .card p{font-size:15.5px;color:var(--mut);line-height:1.55}
+  ul.pts{list-style:none;display:flex;flex-direction:column;gap:10px}
+  ul.pts li{font-size:18px;line-height:1.5;padding-left:28px;position:relative}
+  ul.pts li::before{content:"✓";position:absolute;left:2px;top:0;color:var(--ok);font-weight:700}
+  ul.pts li b{color:var(--p)}
+  .split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;flex:1;min-height:0;align-items:center}
+  .shot{width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:0 14px 40px rgba(40,20,120,.16);display:block;background:#fff}
+  .tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--pl);color:var(--p)}
+  .tag.ok{background:var(--okl);color:var(--ok)}
+  .pain{background:var(--badl);border-left:4px solid var(--bad);border-radius:0 10px 10px 0;padding:10px 16px;margin-bottom:16px;font-size:17px;line-height:1.5;color:#7d2323}
+  .pain::before{content:"ปัญหาเดิม  ";font-weight:700;color:var(--bad)}
+  .num{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;margin-bottom:10px}
+  .cover{background:linear-gradient(135deg,#3d22b8 0%,#6a47ee 60%,#8f6cff 100%);color:#fff;justify-content:center}
+  .cover p.lead{color:#e6defe}.cover .kicker{color:#cfc2ff}
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+  .pillars div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:16px 20px;font-size:19px;font-weight:600}
+  .pillars small{display:block;font-weight:400;font-size:15px;color:#e6defe;margin-top:4px}
+  .flow{display:flex;align-items:stretch;gap:10px}
+  .flow .card{flex:1;text-align:center}
+  .arrow{display:flex;align-items:center;color:var(--p2);font-size:26px;font-weight:700}
+  .big{font-size:40px}
+  .quote{border-left:4px solid var(--p2);padding:8px 18px;background:#fff;border-radius:0 10px 10px 0;font-size:17px;color:var(--mut)}
+  table.vs{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:17px}
+  table.vs th{padding:12px 18px;text-align:left;font-size:17px}
+  table.vs th:first-child{background:var(--badl);color:var(--bad)} table.vs th:last-child{background:var(--okl);color:var(--ok)}
+  table.vs td{padding:11px 18px;border-top:1px solid var(--line);line-height:1.45;vertical-align:top;width:50%}
+  table.vs td:first-child{color:#7d2323} table.vs td:last-child{color:var(--ink)}
+  .bubbles{display:flex;flex-direction:column;gap:12px}
+  .bubble{background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 18px;font-size:19px;max-width:560px;box-shadow:0 4px 14px rgba(40,20,120,.06)}
+  .bubble.r{align-self:flex-end;border-radius:18px 18px 4px 18px;background:#eafaf0;border-color:#cdeedb}
+  .bubble small{display:block;font-size:13px;color:var(--mut);margin-bottom:2px}
+  .foot{position:absolute;left:68px;right:68px;bottom:20px;display:flex;justify-content:space-between;font-size:13px;color:#9a95b5}
+  .cover .foot{color:#cfc2ff}
+  .fill{background:#fff6e8;border:1px dashed var(--warn);color:#8a4a0e;border-radius:8px;padding:1px 8px}
+  .go{position:absolute;right:24px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:860px;z-index:2}
+  .cover .go{bottom:auto;top:18px}
+  .go a{background:#fff;color:var(--p);border:1.5px solid var(--p2);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+  .go a:hover{background:var(--p);color:#fff}
+  .go a::after{content:' ↗'}
+  @media print{.go{display:none}}
+  .presenter{background:#fffbe9}
+  .presenter .card{background:#fff}
+  /* notes & hud */
+  #notes{position:fixed;left:0;right:0;bottom:0;background:#fffbe9;color:#3b3415;font-size:19px;line-height:1.75;padding:14px 30px 18px;border-top:3px solid #f0c548;display:none;max-height:40vh;overflow:auto;z-index:5}
+  #notes .meta{font-size:14px;color:#8a6d00;margin-bottom:6px;display:flex;gap:18px;flex-wrap:wrap}
+  #notes .meta b{color:#5c4800}
+  #notes .say{white-space:pre-line}
+  #notes .act{color:#6a3fd6;font-weight:600}
+  #hud{position:fixed;right:14px;top:10px;color:#aaa3d6;font-size:13px;z-index:6;user-select:none;display:flex;align-items:center;gap:6px}
+  #hud button{background:#2a2450;color:#ddd6ff;border:1px solid #463d80;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+  #timer{font-variant-numeric:tabular-nums;color:#ddd6ff;background:#2a2450;border:1px solid #463d80;border-radius:8px;padding:5px 10px}
+  @media print{
+    #hud,#notes{display:none!important}
+    html,body{background:#fff}
+    #viewport{position:static;display:block}
+    #stage{transform:none!important;width:1280px;height:auto}
+    .slide{position:relative;display:flex!important;width:1280px;height:720px;page-break-after:always;border-radius:0}
+    .slide.presenter{display:none!important}
+    @page{size:1280px 720px;margin:0}
+  }
+</style>
+</head>
+<body>
+<div id="hud"><button id="bh" title="กลับหน้าแรก (Home)">⌂ หน้าแรก</button><span id="count"></span><span id="timer" title="คลิกเพื่อเริ่มใหม่">00:00</span><button id="bn">บทพูด (N)</button><button id="bf">เต็มจอ (F)</button></div>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-go="หน้าเว็บร้าน|https://agency-tour-tester.clixworks.co/;หลังบ้าน|https://agency-tour-tester.clixworks.co/app" data-time="1 นาที"
+ data-act="ยังไม่ต้องเปิดระบบ ยิ้ม แนะนำตัว"
+ data-say="สวัสดีค่ะ ขอบคุณที่สละเวลาให้นะคะ ดิฉัน… (ชื่อ) วันนี้ขอใช้เวลาประมาณ 20 นาที พาดู ClixTourAgency ระบบที่ช่วยบริษัททัวร์ทำงานง่ายขึ้นค่ะ
+
+ขอเกริ่นก่อนว่า ClixTourAgency ไม่ใช่แค่เว็บไซต์นะคะ มันคือ 3 อย่างในที่เดียว หน้าร้านออนไลน์ที่ลูกค้ากดจองได้เอง หลังบ้านที่ช่วยทีมไม่ต้องทำงานซ้ำ แล้วก็เรื่องเงินกับเอกสารที่ฝ่ายบัญชีจะชอบมากค่ะ
+
+ตัวอย่างวันนี้ใช้ร้านทดสอบชื่อ BBT Tour นะคะ ข้อมูลกับราคาเป็นข้อมูลสมมติทั้งหมดค่ะ">
+  <div class="kicker">ClixTourAgency · ระบบเว็บไซต์และหลังบ้านสำหรับบริษัททัวร์</div>
+  <h1>ขายทัวร์ออนไลน์ + ทำงานหลังบ้าน<br>จบในระบบเดียว</h1>
+  <p class="lead" style="margin-top:16px;max-width:880px">ตั้งแต่ลูกค้าค้นหาทัวร์ จองเอง ส่งสลิป จนถึงออกใบเสร็จ ตามงานทริป และสรุปกำไร</p>
+  <div class="pillars">
+    <div>🛍️ หน้าร้านพร้อมขาย<small>ทัวร์จากโฮลเซลขึ้นเว็บเอง ลูกค้าจองได้ 24 ชม.</small></div>
+    <div>⚙️ หลังบ้านลดงานซ้ำ<small>ใบจอง ผู้เดินทาง งานที่ต้องทำ ในที่เดียว</small></div>
+    <div>💰 การเงินแม่นยำ<small>สลิป เอกสาร 50 ทวิ รายงาน คอมเซล</small></div>
+  </div>
+  <div class="foot"><span>นำเสนอโดย <span class="fill">ชื่อของคุณ</span></span><span>← → เปลี่ยนสไลด์ · N บทพูด</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-time="1–2 นาที"
+ data-act="ถามจริง แล้วเว้นให้ลูกค้าตอบ จดสิ่งที่ลูกค้าพูดไว้ใช้ปิดการขาย"
+ data-say="ก่อนเข้าระบบ ขอถามนิดนึงค่ะ… ภาพแบบนี้คุ้น ๆ ไหมคะ
+
+ลูกค้าทักไลน์มาว่า “รอบ 20 ธันวายังว่างไหมคะ” เซลก็ต้องไปถามโฮลเซลก่อน กว่าจะได้คำตอบลูกค้าก็ไปจองที่อื่นแล้ว
+พอปิดได้ ลูกค้าส่งรูปพาสปอร์ตมาในแชต ต้องมานั่งพิมพ์ชื่อใหม่ทีละคน
+แล้วสลิปก็ส่งมาในไลน์ ปนกับข้อความอื่น สิ้นเดือนฝ่ายบัญชีต้องไล่หาว่าใบไหนของบิลไหน
+
+(เว้นจังหวะ) ตอนนี้ที่ร้านเจอเรื่องไหนบ่อยที่สุดคะ?">
+  <div class="kicker">ฟังดูคุ้น ๆ ไหมคะ?</div>
+  <h2>วันธรรมดาของทีมขายทัวร์</h2>
+  <div class="grid g2" style="flex:1;align-items:center">
+    <div class="bubbles">
+      <div class="bubble"><small>ลูกค้า · 21:47</small>รอบ 20 ธ.ค. ยังว่างไหมคะ? 🙏</div>
+      <div class="bubble r"><small>เซล</small>ขอเช็คกับโฮลเซลก่อนนะคะ…</div>
+      <div class="bubble"><small>ลูกค้า · เช้าวันต่อมา</small>ไม่เป็นไรค่ะ จองที่อื่นไปแล้ว</div>
+      <div class="bubble"><small>ลูกค้าอีกคน</small>📎 สลิป.jpg  📎 พาสปอร์ต1.jpg  📎 พาสปอร์ต2.jpg</div>
+    </div>
+    <div class="grid" style="gap:12px">
+      <div class="card"><h3>⏳ ตอบช้า = เสียลูกค้า</h3><p>ที่นั่งว่างต้องถามโฮลเซลทุกครั้ง</p></div>
+      <div class="card"><h3>⌨️ งานพิมพ์ซ้ำ</h3><p>คีย์ทัวร์ลงเว็บ คีย์พาสปอร์ต คีย์เอกสาร</p></div>
+      <div class="card"><h3>🧾 เงินตามยาก</h3><p>สลิปกระจายในแชต เสี่ยงสลิปปลอม/ซ้ำ</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-time="2 นาที"
+ data-act="ไล่ทีละแถวสั้น ๆ ไม่ต้องลงรายละเอียด บอกว่าเดี๋ยวจะโชว์ของจริงทีละข้อ"
+ data-say="สรุปเป็นตารางให้เห็นภาพนะคะ ซ้ายคือวิธีทำงานแบบเดิม ขวาคือสิ่งที่ระบบเข้ามาช่วย
+
+ทัวร์ไม่ต้องคีย์เอง ดึงจากโฮลเซลอัตโนมัติ ที่นั่งเป็นตัวเลขสด
+พาสปอร์ตสแกนได้ หรือให้ลูกค้ากรอกฟอร์มเอง
+สลิปแค่ก๊อปจากไลน์มาวาง ระบบหาบิลให้และช่วยจับสลิปซ้ำ
+ส่วนเอกสารกับค่าคอมเซล ออกจากที่เดียวกันหมด
+
+เดี๋ยวดิฉันจะพาดูของจริงทีละข้อเลยนะคะ">
+  <div class="kicker">ปัญหาเดิม vs ทางออก</div>
+  <h2>เปลี่ยนงานมือ ให้เป็นงานที่ระบบทำให้</h2>
+  <table class="vs">
+    <tr><th>❌ แบบเดิม (งานมือ แยกหลายที่)</th><th>✅ เมื่อใช้ ClixTourAgency</th></tr>
+    <tr><td>คีย์ทัวร์ลงเว็บเอง ราคา/รอบเปลี่ยนต้องตามแก้</td><td>เชื่อม API โฮลเซล ทัวร์ รอบ ราคา ซิงก์เข้าเอง</td></tr>
+    <tr><td>ที่นั่งเต็มแล้วแต่หน้าเว็บยังเปิดขาย</td><td>ที่นั่งว่างแบบสด + <b>เฝ้าที่นั่ง</b> เตือนเข้ากลุ่มไลน์เมื่อใกล้เต็ม</td></tr>
+    <tr><td>พิมพ์ชื่อจากรูปพาสปอร์ตในไลน์ทีละคน</td><td>สแกนพาสปอร์ต · ส่งฟอร์มให้ลูกค้ากรอกเอง · ไฟล์ Excel</td></tr>
+    <tr><td>ไล่หาสลิปในแชต เสี่ยงสลิปปลอม/ซ้ำ</td><td>หน้า <b>รับสลิป</b> หาบิลที่ยอดตรงให้ ตรวจซ้ำ และตรวจยอดทุกคืน</td></tr>
+    <tr><td>ใบเสร็จ 50 ทวิ ค่าคอมเซล อยู่คนละไฟล์</td><td>เอกสารครบชุด + รายงานกำไรต่อทริปและคอมเซลในที่เดียว</td></tr>
+  </table>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-go="โปรแกรมในหลังบ้าน|https://agency-tour-tester.clixworks.co/app/programs;หน้าเว็บร้าน|https://agency-tour-tester.clixworks.co/" data-time="1 นาที"
+ data-act="ชี้ลูกศร ซ้าย → กลาง → ขวา"
+ data-say="ภาพรวมของ ClixTourAgency มี 3 ส่วนที่ต่อกันเองค่ะ
+
+ฝั่งซ้ายคือโฮลเซล ส่งโปรแกรม รอบ ราคา ที่นั่ง เข้ามาที่หลังบ้าน
+ตรงกลางคือหลังบ้านที่ทีมเราใช้ เลือกว่าจะเผยแพร่ทัวร์ไหน
+แล้วทัวร์ก็ขึ้นหน้าเว็บให้ลูกค้าเห็นทางขวา พอลูกค้ากดจอง ใบจองก็ไหลกลับมาที่หลังบ้าน แล้วส่งต่อให้โฮลเซลยืนยัน
+
+ข้อดีคือร้านคุมเองได้หมดนะคะ ปกติทัวร์ใหม่จากโฮลเซลจะขึ้นหน้าเว็บให้เอง แต่ถ้าอยากคัดก่อน ก็ตั้งให้รอกดเผยแพร่ทีละโปรแกรมได้ ทัวร์หรือรอบไหนไม่อยากขาย กดเอาออกหรือซ่อนไว้ ก็ไม่ขึ้นหน้าเว็บค่ะ">
+  <div class="kicker">ภาพรวม ClixTourAgency</div>
+  <h2>3 ส่วนที่ทำงานต่อกันเอง</h2>
+  <div class="flow" style="margin-top:18px">
+    <div class="card"><div class="big">🏢</div><h3>โฮลเซล</h3><p>ส่งโปรแกรม รอบเดินทาง ราคา และที่นั่งว่างเข้าระบบผ่าน API</p></div>
+    <div class="arrow">⇄</div>
+    <div class="card" style="border:2px solid var(--p2)"><div class="big">🖥️</div><h3>หลังบ้าน (ทีมงาน)</h3><p>เผยแพร่ทัวร์ · ใบจอง · ผู้เดินทาง · เอกสาร · รับเงิน · รายงาน</p></div>
+    <div class="arrow">⇄</div>
+    <div class="card"><div class="big">📱</div><h3>หน้าเว็บ (ลูกค้า)</h3><p>ค้นหา ดูที่นั่งว่าง จองเอง ทักไลน์ ดูสถานะและใบแจ้งหนี้</p></div>
+  </div>
+  <p class="quote" style="margin-top:28px">ทัวร์ใหม่จากโฮลเซลขึ้นหน้าเว็บเองเป็นค่าตั้งต้น หรือตั้งให้ “รอกดเผยแพร่” ทีละโปรแกรมก็ได้ · โปรแกรมที่เอาออกและรอบที่ซ่อนไว้ จะไม่ขึ้นหน้าเว็บ</p>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-go="หน้าเว็บร้าน|https://agency-tour-tester.clixworks.co/" data-time="2 นาที"
+ data-act="เปิดหน้าเว็บจริง ลองเลือก ประเทศ + ช่วงราคา + เดือน แล้วกดปุ่มทักไลน์ให้ดูข้อความที่เด้งขึ้น"
+ data-say="เริ่มจากที่ลูกค้าเห็นก่อนนะคะ นี่คือหน้าแรกของร้าน
+
+ลูกค้าหาทัวร์ได้ละเอียดมาก เลือกประเทศ งบ เดือน จำนวนวันได้หมด ลองดูนะคะ… ญี่ปุ่น งบไม่เกินสามหมื่น เดือนมีนา… ขึ้นมาเลย หรือจะแตะแผนที่ทวีป แล้วเข้าหน้าญี่ปุ่น กรองตามเมือง โตเกียว โอซาก้า ฮอกไกโด ก็ได้ค่ะ
+
+ตัวที่ดิฉันชอบคือปุ่ม “ทักไลน์” ค่ะ กดปุ๊บ ไลน์จะเด้งพร้อมข้อความ “สนใจทัวร์นี้ รหัสนี้ ยังมีที่ว่างไหม” ให้เลย เซลไม่ต้องถามกลับว่าลูกค้าหมายถึงทัวร์ไหน ตอบได้ทันทีค่ะ">
+  <div class="kicker">หน้าเว็บ · ค้นหาและการ์ดทัวร์</div>
+  <div class="split">
+    <img class="shot" src="img/cards.jpg" alt="การ์ดทัวร์แยกตามประเทศ">
+    <div>
+      <div class="pain">ลูกค้าหาทัวร์ที่ใช่ไม่เจอ เลยทักถามทีละข้อ</div>
+      <h2 style="font-size:32px">ลูกค้าหาเองได้<br>ทักมาก็รู้เลยว่าทัวร์ไหน</h2>
+      <ul class="pts">
+        <li>ค้นหา 8 แบบ: ประเทศ · งบ · เดือน · วันที่ · จำนวนวัน · ประเภท · รหัส</li>
+        <li><b>แผนที่ทวีป</b> + หน้าแยกประเทศ กรองตามเมืองได้</li>
+        <li>การ์ดมีสายการบิน · ราคาเริ่มต้น · <b>%ส่วนลด</b> · จำนวนรอบ</li>
+        <li>ปุ่ม <b>ทักไลน์</b> แนบชื่อทัวร์ + รหัสให้อัตโนมัติ</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-go="หน้าทัวร์ฮาร์บิน|https://agency-tour-tester.clixworks.co/p/3b0e3450-8dca-4eb1-a7c7-1c9b823a5ae4" data-time="2 นาที"
+ data-act="เปิดหน้าทัวร์ ชี้ป้ายเขียว 'สดจากโฮลเซล' และป้ายเหลือง 'ต้องเช็คก่อน'"
+ data-say="กดเข้ามาดูในทัวร์นะคะ ตรงนี้คือจุดที่ช่วยเรื่อง “ยังว่างไหม” ได้เยอะมากค่ะ
+
+ทุกรอบบอกราคา พักเดี่ยว ราคาทารก ที่นั่งทั้งหมด จองไปแล้วเท่าไร เหลือเท่าไร
+ป้ายสีเขียวแปลว่าตัวเลขสดจากโฮลเซล ลูกค้าจองได้ทันที
+ป้ายสีเหลืองคือข้อมูลล่าสุดที่ดึงมา ระบบบอกด้วยว่าดึงเมื่อไร อันนี้เซลค่อยเช็คอีกที
+
+แล้วมีปุ่มคัดลอกรายละเอียด คัดลอกลิงก์ เปิด PDF ไว้ให้เซลส่งต่อในแชตได้เลยค่ะ ไม่ต้องพิมพ์เอง">
+  <div class="kicker">หน้าเว็บ · รายละเอียดทัวร์</div>
+  <div class="split">
+    <img class="shot" src="img/detail.jpg" alt="ตารางรอบเดินทางและที่นั่งว่าง">
+    <div>
+      <div class="pain">“ยังว่างไหมคะ?” ต้องโทรถามโฮลเซลทุกครั้ง</div>
+      <h2 style="font-size:32px">ที่นั่งว่างแบบสด<br>ลูกค้าเห็นเองเลย</h2>
+      <ul class="pts">
+        <li>ทุกรอบ: ราคา · พักเดี่ยว · ทารก · จองแล้ว · คงเหลือ</li>
+        <li><span class="tag ok">สดจากโฮลเซล</span> จองออนไลน์ได้ทันที</li>
+        <li><span class="tag">ต้องเช็คก่อน</span> บอกเวลาที่ดึงข้อมูลล่าสุด</li>
+        <li>ปุ่ม <b>PDF · คัดลอกรายละเอียด · คัดลอกลิงก์</b> ส่งต่อในแชต</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-go="กดจองจากหน้าทัวร์|https://agency-tour-tester.clixworks.co/p/3b0e3450-8dca-4eb1-a7c7-1c9b823a5ae4" data-time="2 นาที"
+ data-act="กดจองให้ดูฟอร์ม แต่ไม่ต้องกดยืนยัน (ร้านทดสอบห้ามกรอกข้อมูลจริง)"
+ data-say="สมมติลูกค้าตัดสินใจแล้ว กดจองเลยค่ะ
+
+ฟอร์มนี้เลือกผู้ใหญ่ เด็ก ทารกได้ เลือกห้องพักได้ 4 แบบ ถ้าพักเดี่ยวระบบบวกเงินให้เอง แล้วก็ถ่ายรูปพาสปอร์ตแนบมาได้เลย มีช่องยินยอมเรื่อง PDPA ให้ด้วย
+
+ที่สำคัญนะคะ ถ้าเป็นรอบที่ที่นั่งสดจากโฮลเซล กดจองปุ๊บระบบกันที่นั่งให้ทันที ส่วนรอบอื่นจะเป็นคำขอส่งให้โฮลเซลยืนยันก่อน ไม่ว่าแบบไหน ลูกค้ายังไม่ต้องจ่ายจนกว่าจะยืนยัน ร้านเลยไม่มีปัญหาเก็บเงินแล้วที่นั่งเต็มค่ะ
+
+แล้วร้านเขียนเงื่อนไขการจองของตัวเองได้ด้วย เช่น มัดจำเท่าไร ยกเลิกยังไง ข้อความจะขึ้นข้างปุ่มจองเลยค่ะ">
+  <div class="kicker">หน้าเว็บ · จองออนไลน์</div>
+  <div class="split">
+    <img class="shot" src="img/booking.jpg" alt="ฟอร์มจองทัวร์">
+    <div>
+      <div class="pain">ข้อมูลการจองกระจายอยู่ในแชต ตกหล่นง่าย</div>
+      <h2 style="font-size:32px">ลูกค้าจองเองได้ 24 ชม.<br>ข้อมูลครบตั้งแต่แรก</h2>
+      <ul class="pts">
+        <li>ผู้ใหญ่ · เด็ก · ทารก + ห้อง <b>Single/Twin/Double/Triple</b></li>
+        <li>แนบรูปพาสปอร์ต + ยินยอม PDPA</li>
+        <li>รอบที่นั่งสด <b>กันที่นั่งทันที</b> · รอบอื่นเป็นคำขอให้โฮลเซลยืนยัน · จ่ายหลังยืนยัน</li>
+        <li>ร้านตั้ง<b>เงื่อนไขการจอง</b>ของตัวเองได้ ขึ้นข้างปุ่มจอง</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-go="โปรแกรม|https://agency-tour-tester.clixworks.co/app/programs;แหล่งข้อมูล|https://agency-tour-tester.clixworks.co/app/sources;โปรแกรมของบริษัท|https://agency-tour-tester.clixworks.co/app/own-programs" data-time="3 นาที"
+ data-act="สลับไปหลังบ้าน เมนู 'โปรแกรม' ชี้จำนวนโปรแกรม แล้วเปิด 'แหล่งข้อมูล' ให้เห็นที่วางคีย์"
+ data-say="ทีนี้มาดูหลังบ้านค่ะ ข้อนี้คือจุดที่ร้านส่วนใหญ่ชอบที่สุด
+
+เห็นไหมคะ ร้านทดสอบมี 65 โปรแกรม ไม่มีใครนั่งคีย์เลยค่ะ เพราะเชื่อมกับโฮลเซลไว้ ขั้นตอนแค่ขอรหัสเชิญจากโฮลเซล ออกคีย์ แล้วเอามาวางตรงนี้ครั้งเดียว ระบบซิงก์ให้เอง ราคาเปลี่ยน รอบเพิ่ม ก็อัปเดตตาม
+
+ถ้าโฮลเซลเจ้าไหนยังไม่มี API ก็กรอกเองได้ หรือร้านจัดทัวร์เอง ทริปวันเดย์ เรือดินเนอร์ ก็สร้างเป็นโปรแกรมของบริษัทได้ค่ะ
+
+แล้วร้านเลือกได้นะคะว่าจะเผยแพร่ตัวไหน ซ่อนรอบไหน แถมเห็นค่าคอมจากโฮลเซลต่อที่นั่งด้วย
+
+(ถาม) ตอนนี้ร้านซื้อทัวร์จากโฮลเซลประมาณกี่เจ้าคะ?">
+  <div class="kicker">หลังบ้าน · โปรแกรมทัวร์</div>
+  <div class="split">
+    <img class="shot" src="img/programs.jpg" alt="หน้ารายการโปรแกรมในหลังบ้าน">
+    <div>
+      <div class="pain">คีย์ทัวร์ลงเว็บทีละตัว ราคาเปลี่ยนก็ต้องตามแก้</div>
+      <h2 style="font-size:32px">ทัวร์ไหลเข้าจากโฮลเซลเอง</h2>
+      <ul class="pts">
+        <li><b>แหล่งข้อมูล</b>: วางคีย์ API ครั้งเดียว ซิงก์อัตโนมัติ (คีย์เก็บแบบเข้ารหัส)</li>
+        <li>โฮลเซลไม่มี API → กรอกเองได้</li>
+        <li><b>โปรแกรมของบริษัท</b> สำหรับทัวร์ที่จัดเอง</li>
+        <li>ทัวร์ใหม่ขึ้นเว็บเอง หรือตั้งให้รอกดเผยแพร่ · ซ่อนรอบได้ · เห็นคอมจากโฮลเซล</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-go="เฝ้าที่นั่ง|https://agency-tour-tester.clixworks.co/app/seat-watch;คนในบริษัท|https://agency-tour-tester.clixworks.co/app/staff" data-time="2 นาที"
+ data-act="เปิดหน้า 'เฝ้าที่นั่ง' หรือชี้ปุ่มกระดิ่งในตารางรอบของโปรแกรม"
+ data-say="อีกตัวที่ช่วยเซลปิดการขายคือ “เฝ้าที่นั่ง” ค่ะ
+
+เซลกดกระดิ่งที่รอบไหนก็ได้ ตั้งไว้ว่าเหลือน้อยกว่า 5 ที่ให้เตือน พอถึงเกณฑ์ ระบบเตือนเข้ากลุ่มไลน์ของเซลทันที แล้วเตือนอีกรอบตอนเต็ม
+
+ประโยชน์คือเซลรีบทักลูกค้าที่ลังเลอยู่ได้ว่า “รอบนี้เหลืออีกไม่กี่ที่แล้วนะคะ” แล้วก็ไม่ไปรับจองเกินโควตาด้วยค่ะ
+
+อีกตัวคือ “ลิงก์ของเซล” ค่ะ เซลแต่ละคนมีลิงก์ของตัวเอง ลูกค้าจองผ่านลิงก์ใคร ระบบรู้เลยว่าใครขาย เอาไปคิดค่าคอมได้ ไม่ต้องเถียงกันว่าลูกค้าของใคร
+
+ส่วนทัวร์ไฟไหม้ ระบบแยกให้ดูต่างหาก และเตือนกลุ่มเซลก่อนครบกำหนดชำระ 1 ชั่วโมงกับ 30 นาทีค่ะ">
+  <div class="kicker">หลังบ้าน · เครื่องมือปิดการขาย</div>
+  <div class="pain" style="max-width:760px">ที่นั่งใกล้เต็มแล้วไม่รู้ตัว พลาดจังหวะเร่งลูกค้า หรือรับจองเกิน</div>
+  <h2>ให้ระบบเฝ้าที่นั่ง แล้วเตือนทีมในไลน์</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🔔 เฝ้าที่นั่ง</h3><p>กดกระดิ่งที่รอบเดินทาง ตั้งเกณฑ์ “เหลือ ≤ N ที่” ระบบเตือนเข้า<b>กลุ่มไลน์เซล</b> และเตือนอีกครั้งเมื่อเต็ม</p></div>
+    <div class="card"><h3>🔗 ลิงก์ของเซล</h3><p>เซลแต่ละคนมีลิงก์ของตัวเอง ลูกค้าจองผ่านลิงก์ไหน ระบบรู้ว่าใครขาย ใช้คิด<b>ค่าคอมเซล</b></p></div>
+    <div class="card"><h3>🔥 ทัวร์ไฟไหม้</h3><p>แยกดูต่างหาก และเตือนกลุ่มเซลก่อนครบกำหนดชำระ 1 ชม. และ 30 นาที</p></div>
+    <div class="card"><h3>📤 ส่งโปรแกรมทางไลน์</h3><p>คัดลอกรายละเอียดพร้อมช่องทางติดต่อของร้านต่อท้ายให้เอง</p></div>
+  </div>
+</section>
+
+<!-- 9b -->
+<section class="slide" data-go="แจ้งเตือนทางไลน์|https://agency-tour-tester.clixworks.co/app/line-notify" data-time="2 นาที"
+ data-act="เปิดหน้า 'แจ้งเตือนทางไลน์' ชี้รายการเรื่องที่แจ้งลูกค้า และเรื่องที่แจ้งกลุ่มเซล"
+ data-say="รู้ว่าคนไทยอยู่ในไลน์ทั้งวัน ระบบนี้เลยทำงานกับไลน์ครบเลยค่ะ ใช้ไลน์ OA ของร้านเอง
+
+ฝั่งลูกค้า พอจองปุ๊บได้ข้อความว่ารับคำขอแล้ว พอยืนยันได้ยอดกับลิงก์ใบแจ้งหนี้ ก่อนครบกำหนด 1 วันระบบเตือนให้ ถ้าจ่ายแล้วก็ไม่เตือน พอรับเงินก็ส่งลิงก์ใบเสร็จให้เอง เซลไม่ต้องทักทีละคน
+
+ฝั่งทีม มีใบจองใหม่ ลูกค้าส่งสลิป โฮลเซลตอบกลับ หรือมีบิลเลยกำหนด ระบบเด้งเข้ากลุ่มไลน์เซลให้ เลือกได้ว่าจะให้แจ้งเรื่องไหน จะได้ประหยัดข้อความค่ะ
+
+แล้วลูกค้าล็อกอินด้วยไลน์ได้ ดูใบจองย้อนหลังได้ จองครั้งต่อไประบบกรอกชื่อเบอร์ให้เองค่ะ">
+  <div class="kicker">LINE ครบวงจร</div>
+  <div class="pain" style="max-width:760px">ต้องทักลูกค้าทีละคน เพื่อแจ้งยอด เตือนจ่าย ส่งใบเสร็จ</div>
+  <h2>ระบบส่งไลน์แทนเซล ผ่าน LINE OA ของร้าน</h2>
+  <div class="grid g2">
+    <div class="card"><h3>📲 แจ้งลูกค้าอัตโนมัติ</h3><p>รับคำขอจองแล้ว · ยืนยันพร้อมยอดและลิงก์ใบแจ้งหนี้ · <b>เตือนก่อนครบกำหนด 1 วัน</b> (ข้ามถ้าจ่ายแล้ว) · รับเงินพร้อมลิงก์ใบเสร็จ · ยกเลิก</p></div>
+    <div class="card"><h3>👥 แจ้งกลุ่มไลน์เซล</h3><p>ใบจองใหม่ (พร้อมชื่อเซล) · ลูกค้าส่งสลิป · โฮลเซลยืนยัน/ปฏิเสธ · บิลเลยกำหนด · ที่นั่งใกล้เต็ม · เลือกได้ว่าแจ้งเรื่องไหน</p></div>
+    <div class="card"><h3>🔑 ลูกค้าเข้าระบบด้วย LINE</h3><p>ดูใบจองและประวัติได้โดยไม่ต้องมีรหัสผ่าน · จองครั้งต่อไปกรอกชื่อ-เบอร์ให้เอง · มีปุ่มเพิ่มเพื่อน LINE หลังจอง</p></div>
+    <div class="card"><h3>🏢 คุยกับโฮลเซล</h3><p>ส่งคำขอจองถึงโฮลเซลทางไลน์ · คัดลอกรายชื่อ/ข้อความแจ้งยกเลิกส่งโฮลเซลได้ในคลิกเดียว</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-go="ผู้เดินทาง|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=travelers;ห้องพัก|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=rooms;แพ้อาหาร|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=food;เนมแท็ก|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=nametag" data-time="2–3 นาที"
+ data-act="เปิดการเดินทาง 1 ทริป ไล่แท็บ ผู้เดินทาง → ห้องพัก → แพ้อาหาร → เนมแท็ก"
+ data-say="สไลด์นี้อยากให้จำประโยคเดียวค่ะ กรอกชื่อลูกทัวร์ครั้งเดียว แล้วระบบเอาไปใช้ต่อเองทุกงาน ทั้งรายชื่อส่งโฮลเซล ห้องพัก เนมแท็ก ใบนัดหมาย ไม่ต้องพิมพ์ซ้ำ
+
+พอโฮลเซลยืนยันที่นั่ง ระบบสร้าง “การเดินทาง” ให้เองค่ะ ข้อมูลจากใบจองตามมาครบ ไม่ต้องพิมพ์ใหม่
+
+ช่วงที่เสียเวลาที่สุดของทริปคือเก็บข้อมูลผู้เดินทางใช่ไหมคะ ระบบนี้สแกนพาสปอร์ตได้ทีละหลายเล่ม ส่งลิงก์ฟอร์มให้ลูกค้ากรอกเอง หรือนำเข้าจาก Excel ก็ได้ แล้วกดคัดลอกรายชื่อส่งโฮลเซลได้เลย
+
+ในทริปเดียวกันมีจัดห้องพัก ทำ rooming list ส่งลิงก์แบบสำรวจแพ้อาหารเข้ากรุ๊ปไลน์ได้ ออกแบบเนมแท็ก แนบใบนัดหมาย แล้วก็เก็บรูปทริปไว้ได้ 60 รูป ไม่ต้องไปหาในมือถือไกด์ค่ะ
+
+เรื่อง PDPA ก็ไม่ต้องห่วง ข้อมูลพาสปอร์ตจะถูกลบอัตโนมัติเมื่อครบเวลาที่บริษัทตั้ง และยังกู้คืนได้อีก 30 วันค่ะ">
+  <div class="kicker">หลังบ้าน · ผู้เดินทางและทริป</div>
+  <div class="pain" style="max-width:760px">พิมพ์ชื่อจากรูปพาสปอร์ตในไลน์ทีละคน แล้วทำรายชื่อห้องพักใน Excel แยกอีกไฟล์</div>
+  <h2>กรอกชื่อลูกทัวร์ครั้งเดียว ระบบเอาไปใช้ต่อทุกงาน</h2>
+  <p class="lead" style="margin:-4px 0 16px">ไม่ต้องพิมพ์ซ้ำในรายชื่อส่งโฮลเซล ห้องพัก เนมแท็ก หรือใบนัดหมาย</p>
+  <div class="flow" style="margin-bottom:18px">
+    <div class="card"><h3>ใบจอง</h3><p>จากหน้าเว็บ หรือเซลออกเอง</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>โฮลเซลยืนยัน</h3><p>ระบบสร้าง “การเดินทาง” ให้เอง</p></div>
+    <div class="arrow">→</div>
+    <div class="card" style="flex:2;text-align:left"><h3>ทุกงานของทริปอยู่ในแฟ้มเดียว</h3><p>ผู้เดินทาง · ห้องพัก (rooming list) · แบบสำรวจแพ้อาหาร · เนมแท็ก · ใบนัดหมาย · ภาพทริป (60 รูป) · จ่ายโฮลเซล · เซล</p></div>
+  </div>
+  <ul class="pts">
+    <li><b>สแกนพาสปอร์ตทีละหลายเล่ม</b> · ส่งฟอร์มให้ลูกค้ากรอกเอง · <b>นำเข้า Excel/CSV</b></li>
+    <li>ปุ่ม <b>คัดลอกรายชื่อส่งโฮลเซล</b> · ดาวน์โหลด Name list · ส่งลิงก์สำรวจแพ้อาหารเข้ากรุ๊ปไลน์</li>
+    <li>ลบพาสปอร์ต/วันเกิดอัตโนมัติตามอายุที่ตั้ง (PDPA) · กู้คืนได้ใน 30 วัน</li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-go="งานที่ต้องทำ|https://agency-tour-tester.clixworks.co/app/tasks" data-time="1–2 นาที"
+ data-act="เปิดเมนู 'งานที่ต้องทำ' ชี้กลุ่ม เลยกำหนด / วันนี้ / ใน 7 วัน"
+ data-say="แล้วทีมจะรู้ได้ยังไงว่าวันนี้ต้องทำอะไร… หน้านี้เลยค่ะ “งานที่ต้องทำ”
+
+ระบบอ่านเองจากใบแจ้งหนี้ เงินที่รับ พาสปอร์ตครบไหม ห้องพักจัดหรือยัง โอนมัดจำโฮลเซลหรือยัง แล้วแบ่งให้เป็น เลยกำหนด ต้องทำวันนี้ กับใน 7 วันข้างหน้า
+
+ไม่ต้องจดใส่กระดาษ ไม่ต้องจำเองค่ะ กดชื่อทริปก็พาไปหน้าที่ต้องทำงานนั้นเลย">
+  <div class="kicker">หลังบ้าน · งานประจำวัน</div>
+  <div class="pain" style="max-width:760px">ตามงานด้วยความจำ พาสปอร์ตครบไหม โอนมัดจำแล้วยัง… ลืมเมื่อไรเสียหาย</div>
+  <h2>“งานที่ต้องทำ” ระบบไล่ให้เองทุกวัน</h2>
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="card" style="border-color:#f3b4b4"><h3 style="color:var(--bad)">เลยกำหนด</h3><p>ต้องตามให้จบวันนี้</p></div>
+    <div class="card" style="border-color:#f1c48a"><h3 style="color:var(--warn)">ต้องทำวันนี้</h3><p>ครบกำหนดวันนี้</p></div>
+    <div class="card"><h3 style="color:var(--p)">ใน 7 วันข้างหน้า</h3><p>เตรียมล่วงหน้าได้</p></div>
+  </div>
+  <p class="quote">ระบบอ่านจาก <b>ใบแจ้งหนี้ · เงินที่รับ · พาสปอร์ต · ห้องพัก · เงินโอนโฮลเซล · ใบนัดหมาย</b> — ไม่ต้องจดซ้ำ · สถานะทริป: ยืนยันการจอง → มัดจำ → ชำระครบ → ใบนัดหมาย → เดินทางแล้ว · ทริปในประเทศมีโรงแรม ร้านอาหาร รถ คนขับ ไกด์ สตาฟ พิมพ์หน้าปกแฟ้มได้</p>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-go="รับสลิป|https://agency-tour-tester.clixworks.co/app/payments;เอกสาร|https://agency-tour-tester.clixworks.co/app/documents" data-time="3 นาที"
+ data-act="เปิดเมนู 'รับสลิป' อธิบายการวาง Ctrl+V (ไม่ต้องอัปโหลดจริง) แล้วไปที่ 'เอกสาร'"
+ data-say="มาถึงเรื่องเงิน ซึ่งพลาดไม่ได้เลยค่ะ
+
+ลูกค้าส่งสลิปผ่านลิงก์ใบแจ้งหนี้ได้เองเลย แต่ถ้าลูกค้าส่งมาในไลน์ เซลแค่ก๊อปรูป มาที่หน้ารับสลิปแล้วกด Ctrl+V ระบบอ่าน QR บนสลิป หาว่าเป็นของใบแจ้งหนี้ไหน งวดไหน ที่ยอดตรงกันให้ กดบันทึกจบ ถ้าสลิปดูไม่ปกติจะขึ้นป้าย “น่าจะปลอม” ให้ตรวจ จับสลิปซ้ำได้ และทุกคืนระบบตรวจยอดเงินอีกรอบค่ะ
+
+เอกสารไหลต่อกันเป็นสาย ใบเสนอราคา ใบแจ้งหนี้ ใบเสร็จ เลขที่ไม่หายจากทะเบียน แบ่งจ่ายเป็นงวดได้ คิด VAT ได้ทั้งแบบรวมในยอด หรือเฉพาะบางรายการ ถ้าออกใบเสร็จผิด แก้ชื่อหรือวันที่ได้ ถ้ายอดผิดก็ยกเลิกแล้วออกใหม่ เลขเดิมยังอยู่ในทะเบียน ตรวจย้อนหลังได้ค่ะ">
+  <div class="kicker">หลังบ้าน · สลิปและเอกสาร</div>
+  <div class="split">
+    <img class="shot" src="img/documents.jpg" alt="หน้าเอกสารในหลังบ้าน">
+    <div>
+      <div class="pain">ไล่หาสลิปในแชต ทำใบเสร็จใน Word เลขที่พลาด เสี่ยงสลิปปลอม</div>
+      <h2 style="font-size:32px">สลิปวางปุ๊บ<br>ระบบหาบิลให้</h2>
+      <ul class="pts">
+        <li><b>รับสลิป</b>: ก๊อปจากไลน์ กด Ctrl+V ระบบอ่าน QR หาบิล/งวดที่ยอดตรง</li>
+        <li>สลิปน่าสงสัยขึ้นป้าย <b>“น่าจะปลอม”</b> · จับสลิปซ้ำ · ตรวจยอดทุกคืน</li>
+        <li><b>ใบเสนอราคา → ใบแจ้งหนี้ → ใบเสร็จ</b> · แบ่งงวด · VAT รวมในยอด/เฉพาะบางรายการ</li>
+        <li>ลูกค้าเปิด<b>ลิงก์</b>ดูใบแจ้งหนี้และส่งสลิปเอง · ใบเสร็จยกเลิกแล้วเลขเดิมยังอยู่</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12b -->
+<section class="slide" data-go="แท็บโฮลเซล TRIP-0010|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=supplier;หัก ณ ที่จ่าย|https://agency-tour-tester.clixworks.co/app/tax" data-time="2 นาที"
+ data-act="เปิดทริป แท็บ 'โฮลเซล' ชี้งวดมัดจำ/ส่วนที่เหลือ แล้วเล่าเรื่องยกเลิกและคืนเงิน"
+ data-say="เงินขาเข้าครบแล้ว มาดูเงินขาออกบ้างค่ะ
+
+ถ้าโฮลเซลต่อ API ใบแจ้งหนี้ของโฮลเซลจะเข้ามาในทริปเอง และหักค่าคอมให้แล้ว อย่างทริปฮาร์บินลูกค้าจ่าย 113,697 ร้านโอนโฮลเซลแค่ 111,597 แล้วส่งสลิปให้โฮลเซลจากในระบบได้เลย พอโฮลเซลตรวจเงินแล้ว ใบแจ้งหนี้ขึ้นว่าชำระแล้ว และใบเสร็จของโฮลเซลเข้ามาในทริปเอง ไม่ต้องทักไปขอใบเสร็จค่ะ
+
+ในแต่ละทริปมีแท็บโฮลเซล ใส่วันที่โฮลเซลกำหนดให้โอนมัดจำกับส่วนที่เหลือ โอนแล้วแนบสลิปบันทึกไว้ หน้างานที่ต้องทำก็จะนับถอยหลังเตือนให้ ไม่มีลืมโอน แล้วหนังสือหัก ณ ที่จ่าย 50 ทวิ ก็ออกจากตรงนี้ได้เลย
+
+ถ้าลูกค้ายกเลิก ระบบช่วยคิดว่ารับเงินมาเท่าไร หักค่ายกเลิกเท่าไร ต้องคืนเท่าไร บันทึกการคืนเงิน แล้วกดคัดลอกข้อความแจ้งยกเลิกส่งโฮลเซลได้เลย ลบผิดก็กู้คืนจากถังขยะได้ค่ะ">
+  <div class="kicker">หลังบ้าน · จ่ายโฮลเซล และยกเลิก/คืนเงิน</div>
+  <div class="pain" style="max-width:760px">ลืมโอนมัดจำโฮลเซล · ลูกค้ายกเลิกแล้วคิดยอดคืนผิด · 50 ทวิ ทำแยกอีกไฟล์</div>
+  <h2>เงินขาออกก็ครบในทริปเดียว</h2>
+  <div class="grid g3">
+    <div class="card"><h3>🏦 โอนโฮลเซล</h3><p>ตั้งกำหนด<b>มัดจำ / ส่วนที่เหลือ</b> ตามที่โฮลเซลกำหนด · แนบสลิปบันทึกการโอน · งานที่ต้องทำนับถอยหลังเตือนให้</p></div>
+    <div class="card"><h3>🧾 หัก ณ ที่จ่าย</h3><p>ออก <b>50 ทวิ</b> ตามฟอร์มกรมสรรพากรจากหน้าจ่ายโฮลเซล · เล่ม/เลขที่วิ่งให้เอง · ส่งออก Excel ทั้งเล่ม</p></div>
+    <div class="card"><h3>↩️ ยกเลิกและคืนเงิน</h3><p>คิดยอดรับ − ค่ายกเลิก = ต้องคืน · บันทึกคืนเงิน · คัดลอกข้อความแจ้งโฮลเซล · ถังขยะกู้คืนได้</p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-go="รายงาน|https://agency-tour-tester.clixworks.co/app/reports" data-time="2 นาที"
+ data-act="เปิดเมนู 'รายงาน' ชี้การ์ด ค้างชำระ → กำไรต่อทริป → คอมพนักงาน"
+ data-say="สำหรับเจ้าของร้าน หน้านี้น่าจะเปิดทุกเช้าค่ะ
+
+ค้างชำระเท่าไร ใครยังไม่จ่าย งวดไหน เงินเข้าเดือนนี้เท่าไร ยอดขายรายเดือน แล้วก็กำไรต่อทริป ที่คิดจากเงินรับจากลูกค้า ลบจ่ายโฮลเซล บวกคอม ลบค่าคอมเซลให้เลย
+
+ค่าคอมเซลแต่ละคนก็อยู่ที่นี่ ทุกรายงานส่งออก Excel ได้ ไม่ต้องนั่งรวมตอนสิ้นเดือนแล้วค่ะ
+
+(ย้ำ) ตัวเลขที่เห็นเป็นข้อมูลทดสอบนะคะ">
+  <div class="kicker">หลังบ้าน · รายงานผู้บริหาร</div>
+  <div class="split">
+    <img class="shot" src="img/reports.jpg" alt="หน้ารายงานในหลังบ้าน">
+    <div>
+      <div class="pain">สิ้นเดือนต้องนั่งรวมยอด ค้างชำระ คอมเซล เองจากหลายไฟล์</div>
+      <h2 style="font-size:32px">รู้ตัวเลขจริงทุกวัน</h2>
+      <ul class="pts">
+        <li><b>ค้างชำระ</b> ใคร งวดไหน ครบกำหนดเมื่อไร</li>
+        <li><b>เงินเข้า</b> แยกบัญชี เทียบ statement ได้</li>
+        <li><b>กำไรต่อทริป</b> และต่อโฮลเซล</li>
+        <li><b>จ่ายโฮลเซล</b> · <b>คอมเซล</b> · ทะเบียนใบเสร็จ VAT — ส่งออก Excel</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-go="สถิติหน้าเว็บ|https://agency-tour-tester.clixworks.co/app/stats" data-time="1–2 นาที"
+ data-act="เปิดเมนู 'สถิติหน้าเว็บ' ชี้ funnel และ 'ค้นหาไม่เจอโปรแกรม'"
+ data-say="อีกนิดเดียวค่ะ สถิติหน้าเว็บ
+
+ร้านจะเห็นว่าเดือนนี้มีคนเข้าเว็บกี่คน กดดูโปรแกรมกี่คน กดจองกี่คน จ่ายเงินกี่คน เป็นขั้น ๆ เลย
+
+แล้วยังแยกให้ด้วยว่าใบจองมาจากช่องทางไหน LINE Facebook Google หรือแคมเปญโฆษณาตัวไหน ได้ใบจองกี่ใบ ได้เงินเท่าไร ใครยิงแอดอยู่จะรู้เลยว่าแอดไหนคุ้มค่ะ
+
+ตัวที่ดิฉันว่ามีประโยชน์มากอีกตัวคือ “ลูกค้าค้นอะไรแล้วไม่เจอ” ถ้าเห็นว่าคนค้นหา จอร์เจีย บ่อย ๆ แต่ร้านยังไม่มี ก็รู้เลยว่าควรเอาทัวร์ไหนขึ้นเพิ่มค่ะ
+
+ระบบนับเฉพาะคนจริง ไม่นับบอท และไม่เก็บข้อมูลส่วนตัวด้วยนะคะ">
+  <div class="kicker">หลังบ้าน · สถิติหน้าเว็บ</div>
+  <div class="split">
+    <img class="shot" src="img/stats.jpg" alt="หน้าสถิติหน้าเว็บ">
+    <div>
+      <div class="pain">ทำการตลาดแบบเดา ไม่รู้ว่าลูกค้าสนใจอะไร</div>
+      <h2 style="font-size:32px">เห็นเส้นทางลูกค้า<br>ตั้งแต่เข้าเว็บจนจ่ายเงิน</h2>
+      <ul class="pts">
+        <li>ใบจองแยกตาม<b>ช่องทาง</b> LINE · Facebook · Google และ<b>แคมเปญโฆษณา (UTM)</b> ได้เงินเท่าไร</li>
+        <li>เข้าเว็บ → ดูโปรแกรม → กดจอง → ยืนยัน → รับเงิน</li>
+        <li>รู้ว่าลูกค้า<b>ค้นอะไรแล้วไม่เจอ</b></li>
+        <li>อุปกรณ์ · หน้าที่เปิด · ยอดจองรายโปรแกรม · ไม่นับบอท</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-go="บทบาทและสิทธิ์|https://agency-tour-tester.clixworks.co/app/roles;ประวัติการแก้ไข|https://agency-tour-tester.clixworks.co/app/audit;ศูนย์ช่วยเหลือ|https://agency-tour-tester.clixworks.co/app/help" data-time="2 นาที"
+ data-act="เปิดเมนู 'บทบาทและสิทธิ์' และ 'ศูนย์ช่วยเหลือ' ให้เห็นบทเรียน 101"
+ data-say="คำถามที่เจ้าของร้านมักถาม คือ ข้อมูลปลอดภัยไหม แล้วพนักงานใหม่ใช้เป็นไหม
+
+เรื่องแรก เจ้าของกำหนดได้ว่าพนักงานคนไหนทำอะไรได้ เช่น เซลเห็นแค่งานขาย ไม่เห็นตัวเลขบัญชี ทุกการแก้ไขถูกบันทึกว่าใครทำอะไรเมื่อไร และแก้หรือลบไม่ได้ ทีมผู้ให้บริการระบบเองก็ต้องขออนุญาตร้านก่อนถึงจะเข้าดูข้อมูลได้ค่ะ
+
+เรื่องที่สอง ใน ClixTourAgency มีบทเรียน 101 หน้าร้าน 6 บท หลังร้าน 8 บท ให้ฝึกทำจริง ระบบติ๊กผ่านให้เอง ถ้าติดตรงไหนก็กดแจ้งปัญหาได้จากทุกหน้า ทีมตอบจันทร์ถึงศุกร์ 9 โมงถึง 6 โมงเย็นค่ะ">
+  <div class="kicker">ทีมงาน · ความปลอดภัย · การเรียนรู้</div>
+  <div class="pain" style="max-width:760px">กลัวข้อมูลลูกค้ารั่ว และกลัวต้องเสียเวลาเทรนพนักงานใหม่</div>
+  <h2>ปลอดภัย และทีมเรียนรู้เองได้</h2>
+  <div class="grid g2">
+    <div class="card"><h3>👥 บทบาทและสิทธิ์</h3><p>กำหนดได้ว่าใครแก้โปรแกรม เห็นคอม ออกเอกสาร รับเงิน · เซลเห็นค่าคอมของตัวเอง · คีย์โฮลเซลและการตั้งค่าบริษัทเป็นของเจ้าของ</p></div>
+    <div class="card"><h3>📜 ประวัติการเปลี่ยนแปลง</h3><p>ใครทำอะไร เมื่อไร บันทึกโดยฐานข้อมูล <b>แก้หรือลบไม่ได้</b> · ผู้ให้บริการต้องขออนุญาตก่อนเข้าดู</p></div>
+    <div class="card"><h3>📚 บทเรียน 101</h3><p>หน้าร้าน 6 บท · หลังร้าน 8 บท ฝึกทำจริงในระบบ ติ๊กผ่านให้อัตโนมัติ</p></div>
+    <div class="card"><h3>🛟 แจ้งปัญหาได้ทุกหน้า</h3><p>แนบภาพหน้าจอ ตอบในตั๋วเดียวกัน · จันทร์–ศุกร์ 9:00–18:00 น.</p></div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-go="1 หน้าทัวร์|https://agency-tour-tester.clixworks.co/p/3b0e3450-8dca-4eb1-a7c7-1c9b823a5ae4;2 ใบจอง BK-0007|https://agency-tour-tester.clixworks.co/app/orders/aef1a47b-2cd1-4970-b465-28e87dd36892;3–6 TRIP-0010|https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b;ทริปสร้างเอง TRIP-0009|https://agency-tour-tester.clixworks.co/app/bookings/3c5b6693-51ef-40fd-b742-a46adf26f78e;ทริปญี่ปุ่น TRIP-0008|https://agency-tour-tester.clixworks.co/app/bookings/4661b3ea-16bd-4d66-bac4-a8ecbf3ae512" data-time="ตามเวลาที่เหลือ"
+ data-act="สลับไปเปิดระบบจริง ใช้ทริปที่ทำไว้แล้ว TRIP-2026-0010 (ฮาร์บิน 3 ท่าน) ไล่ 1–6 · ไม่ต้องกรอกอะไรใหม่ · เปิดชีตหน้าเดียวไว้ข้างจอ"
+ data-say="เท่านี้คือภาพรวมค่ะ ขอเปิดระบบจริงให้ดูทริปเดียวตั้งแต่ต้นจนจบนะคะ เป็นเคสสมมติของร้าน BBT Tour ลูกค้าครอบครัวหนึ่ง 3 ท่าน จองทัวร์ฮาร์บิน เทศกาลน้ำแข็ง ของโฮลเซลที่ต่อ API ไว้
+
+หนึ่ง ทัวร์นี้ร้านไม่ได้พิมพ์เองเลยค่ะ รหัส JHBXRB2 ดึงมาจากโฮลเซล มี 14 รอบ ราคา ที่นั่งว่าง และค่าคอม 700 ต่อที่นั่ง
+สอง ลูกค้ากดจองเองจากหน้าเว็บ ได้ใบจอง BK-0007 ระบบส่งถึงโฮลเซลทันที ไม่ต้องส่งไลน์
+สาม พอโฮลเซลยืนยัน ระบบสร้างทริป TRIP-0010 พร้อมใบแจ้งหนี้ลูกค้าให้เอง ร้านไม่ต้องเปิดแฟ้มเอง
+สี่ ในทริป ผู้เดินทาง 3 คนมาจากรูปพาสปอร์ต จัดห้อง Triple แล้ว คุณฟ้าใสแพ้ถั่วลิสงก็บันทึกไว้ เนมแท็กกับ Name list ใช้ข้อมูลชุดเดียวกัน
+ห้า เรื่องเงิน ลูกค้าโอน 113,697 วางสลิปที่หน้ารับสลิป ระบบหาบิลให้ ออกใบเสร็จ แล้วฝั่งโฮลเซล ใบแจ้งหนี้เข้ามาทาง API หักคอมให้แล้ว ร้านโอนแค่ 111,597 ส่งสลิปให้โฮลเซลจากในระบบ โฮลเซลตรวจแล้วใบเสร็จก็ส่งกลับเข้าทริปเอง ออก 50 ทวิ ได้เลย
+หก ปิดงาน จ่ายคอมเซล 600 ความพร้อมของทริปเขียวครบ 9 ข้อ กดจบทริป ทริปนี้ร้านได้กำไร 1,500 บาทค่ะ
+
+ถ้าร้านมีทัวร์จัดเองด้วย ดิฉันมีอีกเคส ญี่ปุ่น 2 ท่าน TRIP-0008 ที่ใช้โปรแกรมของบริษัทเองให้ดูได้ค่ะ">
+  <div class="kicker">ดูระบบจริง · เคสตัวอย่าง TRIP-2026-0010</div>
+  <h2>ทัวร์โฮลเซล 1 ทริป ตั้งแต่ลูกค้าจองจนจบทริป</h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3>ทัวร์มาจากโฮลเซลเอง</h3><p>JHBXRB2 ฮาร์บิน 7 วัน · 14 รอบ · ที่นั่งสด · คอม 700/ที่นั่ง</p></div>
+    <div class="card"><div class="num">2</div><h3>ลูกค้าจองหน้าเว็บ</h3><p>3 ท่าน ห้อง Triple · BK-2026-0007 ส่งถึงโฮลเซลทันที</p></div>
+    <div class="card"><div class="num">3</div><h3>โฮลเซลยืนยัน</h3><p>ระบบสร้าง TRIP-2026-0010 และใบแจ้งหนี้ลูกค้าให้เอง</p></div>
+    <div class="card"><div class="num">4</div><h3>ผู้เดินทางทั้งทริป</h3><p>พาสปอร์ต 3 เล่ม · ห้อง TRP · แพ้อาหาร · เนมแท็ก</p></div>
+    <div class="card"><div class="num">5</div><h3>เงินเข้าและเงินออก</h3><p>รับสลิป 113,697 · โอนโฮลเซลสุทธิ 111,597 (หักคอมแล้ว) · ใบเสร็จโฮลเซลเข้ามาเอง · 50 ทวิ</p></div>
+    <div class="card"><div class="num">6</div><h3>ปิดทริป</h3><p>คอมเซล 600 · ความพร้อม 9/9 · กำไรทริปนี้ <b>1,500 บาท</b></p></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-time="3–5 นาที"
+ data-act="ถามทีละข้อ ฟังให้จบ จดคำตอบ แล้วค่อยแนะนำแพ็กเกจ"
+ data-say="ก่อนจะแนะนำแพ็กเกจ ขอถามนิดนึงนะคะ จะได้แนะนำได้ตรงกับร้านจริง ๆ
+
+ตอนนี้ที่ร้านมีทีมกี่ท่านคะ ทั้งเซล แอดมิน บัญชี?
+ส่วนใหญ่ขายทัวร์จากโฮลเซล หรือจัดกรุ๊ปเองด้วยคะ?
+ซื้อทัวร์จากโฮลเซลเจ้าไหนบ้าง เดี๋ยวดิฉันเช็คให้ว่าเชื่อม API ได้เลยไหม
+แล้วมีโดเมนเว็บกับไลน์ OA ของร้านอยู่แล้วหรือยังคะ?
+
+(ฟังคำตอบ แล้วเชื่อมกลับไปที่ปัญหาที่ลูกค้าพูดตอนสไลด์ที่ 2)">
+  <div class="kicker">คุยกันต่อ</div>
+  <h2>เลือกแพ็กเกจที่เหมาะกับร้านคุณ</h2>
+  <div class="grid g2" style="flex:1">
+    <div class="grid" style="gap:12px">
+      <div class="card"><h3>👥 ทีมมีกี่ท่าน?</h3><p>เซล · แอดมิน · บัญชี</p></div>
+      <div class="card"><h3>🧳 ขายแบบไหนเป็นหลัก?</h3><p>ทัวร์จากโฮลเซล หรือจัดกรุ๊ป/โปรแกรมของบริษัทเอง</p></div>
+      <div class="card"><h3>🔗 ใช้โฮลเซลเจ้าไหนบ้าง?</h3><p>เช็คการเชื่อม API ให้ก่อน</p></div>
+      <div class="card"><h3>🌐 มีโดเมน / LINE OA แล้วหรือยัง?</h3><p>ใช้โดเมนของร้านเองได้</p></div>
+    </div>
+    <div class="card" style="background:#fff6e8;border-color:#f1c48a;display:flex;flex-direction:column;justify-content:center">
+      <h3 style="font-size:24px">💰 แพ็กเกจและราคา</h3>
+      <p style="font-size:18px;margin-top:10px"><span class="fill">ใส่ชื่อแพ็กเกจ / ราคา / ค่าติดตั้ง / รายเดือน-รายปี</span></p>
+      <p style="margin-top:14px">ใช้<b>โดเมนของร้านเอง</b>ได้ · ระบบเตรียม sitemap ให้ <b>Google</b> ค้นเจอ · เลขใบอนุญาตนำเที่ยวขึ้นท้ายเว็บ</p>
+      <p style="margin-top:8px">ชำระค่าบริการด้วยบัตรผ่าน Stripe ตัดอัตโนมัติทุกรอบ</p>
+    </div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide cover" data-time="1 นาที"
+ data-act="นัดขั้นต่อไปให้ชัด: วันเวลาที่จะทดลองกับข้อมูลโฮลเซลของร้าน"
+ data-say="ขอบคุณมากนะคะที่ฟังจนจบ
+
+ขั้นต่อไป ถ้าสะดวก ดิฉันขอนัดอีกรอบสั้น ๆ ลองดูกับทัวร์ของโฮลเซลที่ร้านใช้จริง จะได้เห็นว่าหน้าเว็บของร้านจะออกมาหน้าตาแบบไหนค่ะ
+
+สะดวกช่วงไหนดีคะ? (ถามวันเวลาให้ชัด)">
+  <div class="kicker">ขั้นตอนต่อไป</div>
+  <h1>ลอง ClixTourAgency<br>กับทัวร์ของร้านคุณเอง</h1>
+  <p class="lead" style="margin-top:16px;max-width:880px">บอกเราว่าร้านซื้อทัวร์จากโฮลเซลเจ้าไหน เราจะเช็คการเชื่อมต่อ และพาตั้งค่าร้านให้ดู</p>
+  <div class="pillars">
+    <div>👤 ชื่อ<small><span class="fill">ชื่อของคุณ</span></small></div>
+    <div>📞 โทร<small><span class="fill">เบอร์โทร</span></small></div>
+    <div>💬 LINE<small><span class="fill">@ไลน์ไอดี</span></small></div>
+  </div>
+  <div class="foot"><span>ขอบคุณค่ะ</span><span></span></div>
+</section>
+
+<!-- 19: presenter only -->
+<section class="slide presenter" data-time="—"
+ data-act="หน้านี้สำหรับผู้นำเสนอ ไม่ต้องเปิดให้ลูกค้าดู"
+ data-say="อ่านก่อนเดโมทุกครั้ง">
+  <div class="kicker" style="color:#8a6d00">สำหรับผู้นำเสนอ · ไม่ต้องโชว์ลูกค้า</div>
+  <h2>เช็กลิสต์ก่อนเดโม</h2>
+  <div class="grid g3">
+    <div class="card"><h3>👔 คุยกับเจ้าของร้าน</h3><p>เน้น: ลดงานซ้ำ · ตัวเลขค้างชำระ/กำไรต่อทริป · กันสลิปปลอม · สิทธิ์พนักงาน · ประวัติการแก้ไข · PDPA<br>ใช้สไลด์ 3, 13, 14, 15, 17 นานหน่อย</p></div>
+    <div class="card"><h3>💬 คุยกับเซล/แอดมิน</h3><p>เน้น: ปุ่มทักไลน์ · ที่นั่งสด · เฝ้าที่นั่ง · สแกนพาสปอร์ต · รับสลิป Ctrl+V · งานที่ต้องทำ<br>ใช้สไลด์ 5, 6, 9, 10, 11, 12 นานหน่อย</p></div>
+    <div class="card"><h3>🧪 เคสที่ทำไว้แล้ว (ร้าน BBT Tour)</h3><p><b>TRIP-2026-0010</b> ฮาร์บิน โฮลเซลต่อ API (เคสหลัก)<br><b>TRIP-2026-0009</b> เคสเดียวกันแบบสร้างทริปเอง แบ่งจ่าย 2 งวด<br><b>TRIP-2026-0008</b> ญี่ปุ่น ทัวร์ของบริษัทเอง<br>เปิดชีตหน้าเดียวไว้ข้างจอ · ห้ามโอนเงินจริง</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>⏱️ เวลา</h3><p>สไลด์ 1–17 ประมาณ 25–30 นาที · เดโมสด 10–15 นาที · คุยปิดการขาย 5 นาที</p></div>
+    <div class="card"><h3>🗣️ เทคนิคพูด</h3><p>ถามคำถามที่สไลด์ 2 แล้วจดไว้ · ทุกฟีเจอร์ให้โยงกลับว่า “แก้ปัญหาที่พี่เล่าเมื่อกี้” · เว้นจังหวะให้ลูกค้าถาม</p></div>
+  </div>
+</section>
+
+</div></div>
+<div id="notes"><div class="meta"></div><div class="act"></div><div class="say"></div></div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage'), notes=document.getElementById('notes'), count=document.getElementById('count');
+let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1)), showNotes=false;
+function fit(){const nh=showNotes?notes.offsetHeight:0;const s=Math.min(innerWidth/1300,(innerHeight-nh-8)/740);stage.style.transform=`scale(${s})`;document.getElementById('viewport').style.bottom=nh+'px'}
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  const d=slides[i].dataset;count.textContent=(i+1)+' / '+slides.length;history.replaceState(null,'','#'+(i+1));
+  notes.querySelector('.meta').innerHTML='<span><b>สไลด์ '+(i+1)+'</b></span><span>⏱ '+(d.time||'—')+'</span>';
+  notes.querySelector('.act').textContent=d.act?'👉 '+d.act:'';
+  notes.querySelector('.say').textContent=d.say||'';fit()}
+function toggleNotes(){showNotes=!showNotes;notes.style.display=showNotes?'block':'none';fit()}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1);
+  else if(e.key.toLowerCase()==='n')toggleNotes(); else if(e.key.toLowerCase()==='f')fs();
+  else if(e.key.toLowerCase()==='t')t0=Date.now();
+});
+for(const sl of slides){const g=sl.dataset.go;if(!g)continue;const d=document.createElement('div');d.className='go';for(const x of g.split(';')){const [l,u]=x.split('|');const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;d.appendChild(a)}sl.appendChild(d)}
+stage.addEventListener('click',e=>{ if(e.target.closest('a'))return; if(e.clientX>innerWidth/2)go(i+1); else go(i-1)});
+document.getElementById('bh').onclick=()=>go(0); document.getElementById('bn').onclick=toggleNotes; document.getElementById('bf').onclick=fs;
+let t0=Date.now(); const tm=document.getElementById('timer'); tm.onclick=()=>t0=Date.now();
+setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+addEventListener('resize',fit); go(i);
+</script>
+</body>
+</html>
