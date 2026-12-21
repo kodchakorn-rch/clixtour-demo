@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สเตปเล่นหน้าจอ · ลูกค้าเข้าเว็บจนจบทริป</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6a2fd6;--pk:#e8317a;--ink:#221a3d;--mut:#6b6488;--line:#e6e1f4;--bg:#f7f5fc;--ok:#13895b;--okl:#e4f6ee;--warn:#b5590a;--warnl:#fff3e3;--say:#fff8db}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:Sarabun,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.6}
+h1,h2,h3,.n,.chip,nav a{font-family:Prompt,Sarabun,sans-serif}
+header{background:linear-gradient(120deg,#5a22c0,#8b3fe8 60%,#e8317a);color:#fff;padding:22px 20px 26px}
+header .wrap{max-width:860px;margin:auto}
+header h1{font-size:28px;line-height:1.3}
+header p{opacity:.92;margin-top:6px;font-size:17px}
+header .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+header a{color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;text-decoration:none;font-size:15px;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 12px;-webkit-overflow-scrolling:touch}
+nav a{display:inline-block;min-width:38px;text-align:center;padding:6px 10px;margin-right:4px;border-radius:10px;background:#f0ebfd;color:var(--p);font-weight:600;text-decoration:none;font-size:15px}
+nav a.part{background:var(--p);color:#fff}
+main{max-width:860px;margin:auto;padding:16px 14px 60px}
+.part-h{margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
+.part-h h2{font-size:23px}
+.part-h .chip{background:var(--pk);color:#fff;border-radius:999px;padding:3px 12px;font-size:14px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.prep li{margin:4px 0 4px 22px}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;overflow:hidden;box-shadow:0 4px 16px rgba(60,30,140,.05)}
+.step .top{display:flex;gap:12px;align-items:flex-start;padding:16px 18px 10px}
+.n{flex:none;width:44px;height:44px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.step.cust .n{background:var(--pk)}
+.step h3{font-size:21px;line-height:1.35}
+.where{color:var(--mut);font-size:15px;margin-top:2px}
+.go{display:inline-block;margin-top:8px;background:var(--p);color:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:16px;text-decoration:none}
+.step.cust .go{background:var(--pk)}
+.go::after{content:" ↗"}
+ol.do{margin:4px 18px 12px 62px}
+ol.do li{margin:6px 0;padding-left:4px}
+ol.do b{color:var(--p)}
+.say{background:var(--say);border-left:5px solid #f0c548;margin:0 18px 16px;padding:10px 14px;border-radius:0 12px 12px 0;font-size:18px}
+.say::before{content:"🗣️ พูดว่า  ";font-weight:700;color:#7a5c00}
+.tip{background:var(--okl);color:#0d5e3e;margin:0 18px 16px;padding:8px 14px;border-radius:12px;font-size:16px}
+.tip::before{content:"💡 "}
+.warn{background:var(--warnl);color:#7a3d05;margin:0 18px 16px;padding:8px 14px;border-radius:12px;font-size:16px}
+.warn::before{content:"⚠️ "}
+.btn{display:inline-block;background:#f0ebfd;color:var(--p);border:1px solid #d9ccfb;border-radius:8px;padding:0 8px;font-weight:700;font-family:Prompt,sans-serif;font-size:15px;white-space:nowrap}
+.num{font-weight:700;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mut);width:42%}
+.end{text-align:center;color:var(--mut);font-size:15px;margin-top:28px}
+@media (max-width:560px){ol.do{margin-left:22px}.say,.tip,.warn{margin-left:12px;margin-right:12px}}
+@media print{nav,header .row{display:none}.step{break-inside:avoid}body{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>สเตปเล่นหน้าจอ: ลูกค้าเข้าเว็บ → จบทริป</h1>
+  <p>เคสทัวร์ฮาร์บิน JHBXRB2 · โฮลเซล "ทดสอบ wholesale" ต่อ API · ลูกค้า 3 ท่าน · ร้าน BBT Tour · ใช้เวลาประมาณ 12–15 นาที</p>
+  <div class="row"><a href="./">สไลด์นำเสนอ</a><a href="demo.html">ชีตสรุปหน้าเดียว</a></div>
+</div></header>
+
+<nav>
+  <a href="#prep" class="part">เตรียม</a>
+  <a href="#A" class="part">ลูกค้า</a><a href="#s1">1</a><a href="#s2">2</a><a href="#s3">3</a><a href="#s4">4</a>
+  <a href="#B" class="part">หลังบ้าน</a><a href="#s5">5</a><a href="#s6">6</a><a href="#s7">7</a><a href="#s8">8</a><a href="#s9">9</a><a href="#s10">10</a><a href="#s11">11</a><a href="#s12">12</a>
+  <a href="#ask" class="part">ถ้าลูกค้าถาม</a>
+</nav>
+
+<main>
+
+<div class="box prep" id="prep">
+  <h3>✅ เตรียมก่อนเริ่ม (2 นาที)</h3>
+  <ol>
+    <li>ล็อกอินหลังบ้านไว้ก่อนในเบราว์เซอร์เดียวกับที่จะเปิดลิงก์ในหน้านี้</li>
+    <li>เปิดหน้านี้ไว้บนแท็บเล็ต แล้วเปิดหน้าเว็บร้านบนจอที่ลูกค้าเห็น</li>
+    <li>ทุกสเตปมีปุ่มสีม่วง/ชมพูเปิดหน้านั้นตรง ๆ ถ้าหลงทางให้กดปุ่มนั้น</li>
+    <li>ทุกอย่างในร้าน BBT Tour เป็นข้อมูลสมมติ ห้ามโอนเงินจริง</li>
+  </ol>
+</div>
+
+<!-- ================= ส่วน A ================= -->
+<div class="part-h" id="A"><span class="chip">ส่วน A</span><h2>มุมลูกค้า (หน้าเว็บร้าน)</h2></div>
+
+<section class="step cust" id="s1">
+  <div class="top"><div class="n">1</div><div>
+    <h3>ลูกค้าเข้าหน้าแรกของร้าน</h3>
+    <div class="where">หน้าเว็บร้าน · หน้าแรก</div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/">เปิดหน้าแรก</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้ <b>แบนเนอร์</b> ด้านบน แล้วบอกว่าเปลี่ยนรูปเองได้จากหลังบ้าน</li>
+    <li>เลื่อนลงให้เห็น <b>ช่องค้นหาโปรแกรมทัวร์</b> (ประเทศ คำค้น ช่วงราคา เดือน จำนวนวัน)</li>
+    <li>เลื่อนต่อให้เห็น <b>การ์ดทัวร์แยกตามหมวด</b> แต่ละใบมีราคา ส่วนลด สายการบิน และปุ่ม <span class="btn">จองรอบนี้</span> <span class="btn">ทักไลน์</span></li>
+    <li>พิมพ์ <b>ฮาร์บิน</b> ในช่องคำค้น แล้วกด <span class="btn">ค้นหา</span></li>
+  </ol>
+  <div class="say">ลูกค้าเข้ามาเจอทัวร์เป็นหมวด ราคาชัด ค้นหาเองได้ ไม่ต้องทักมาถามทีละโปรแกรมค่ะ</div>
+</section>
+
+<section class="step cust" id="s2">
+  <div class="top"><div class="n">2</div><div>
+    <h3>เปิดหน้าทัวร์ฮาร์บิน</h3>
+    <div class="where">หน้าเว็บร้าน · หน้ารายละเอียดทัวร์ JHBXRB2</div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/p/3b0e3450-8dca-4eb1-a7c7-1c9b823a5ae4">เปิดหน้าทัวร์ฮาร์บิน</a>
+  </div></div>
+  <ol class="do">
+    <li>กดการ์ดทัวร์ฮาร์บินจากผลค้นหา</li>
+    <li>ชี้โปสเตอร์ ชื่อทัวร์ และปุ่ม <span class="btn">PDF รายละเอียดการเดินทาง</span></li>
+    <li>เลื่อนลงที่ <b>ตารางรอบเดินทาง</b> ชี้ช่อง <b>ที่นั่งว่าง</b> ที่ดึงสดจากโฮลเซล</li>
+    <li>ชี้ปุ่ม <span class="btn">คัดลอกลิงก์</span> <span class="btn">คัดลอกรายละเอียด</span> ไว้ส่งในไลน์</li>
+  </ol>
+  <div class="say">ทัวร์นี้มาจากโฮลเซลทั้งหมด ร้านไม่ต้องพิมพ์โปรแกรมเอง ราคาและที่นั่งว่างอัปเดตเองค่ะ</div>
+</section>
+
+<section class="step cust" id="s3">
+  <div class="top"><div class="n">3</div><div>
+    <h3>กดจองรอบ 8–14 ม.ค. 70 (โชว์ฟอร์ม)</h3>
+    <div class="where">หน้าเว็บร้าน · ฟอร์มจอง</div>
+  </div></div>
+  <ol class="do">
+    <li>ในตารางรอบเดินทาง กด <span class="btn">จองเลย</span> แถว <b>8 – 14 ม.ค. 70</b></li>
+    <li>กด <span class="btn">+</span> ผู้ใหญ่จนเป็น <span class="num">3</span> ราคารวมเปลี่ยนเอง</li>
+    <li>ห้องพัก กด <span class="btn">+</span> ที่ <b>พัก 3 ท่าน (Triple)</b> 1 ห้อง</li>
+    <li>ชี้ช่อง <b>ข้อมูลผู้จอง</b> และช่อง <b>ถ่ายรูปหนังสือเดินทาง</b></li>
+    <li>ชี้ข้อความด้านขวา: <b>กันที่นั่งทันทีเมื่อกดจอง · ชำระหลังผู้จัดทัวร์ยืนยัน</b></li>
+  </ol>
+  <div class="warn"><b>อย่ากดปุ่ม "จองเลย" สีชมพูท้ายฟอร์ม</b> ระบบจะส่งใบจองจริงไปที่โฮลเซลทดสอบ ให้บอกลูกค้าว่า "กดแล้วหน้าตาจะเป็นแบบนี้" แล้วไปสเตป 4</div>
+  <div class="say">ลูกค้าจองเองได้ 24 ชั่วโมง เลือกห้องได้ ส่งพาสปอร์ตมาในฟอร์มเลย ยังไม่ต้องโอนจนกว่าโฮลเซลยืนยันค่ะ</div>
+</section>
+
+<section class="step cust" id="s4">
+  <div class="top"><div class="n">4</div><div>
+    <h3>หน้าที่ลูกค้าเห็นหลังกดจอง</h3>
+    <div class="where">หน้าสถานะการจองของลูกค้า · ไม่ต้องล็อกอิน</div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/book/status/42a5f54d38f1402e97e7a8e4189621c297f03536978a426d867a63b463efa2e0">เปิดหน้าสถานะ BK-2026-0007</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้สถานะ <b>ยืนยันแล้ว</b> และ <b>ชำระเงินเรียบร้อยแล้ว</b></li>
+    <li>ชี้ลิงก์ <b>ใบเสร็จ RC-2026-12-0008</b> และ <b>ใบแจ้งหนี้ IV-2026-12-0009</b></li>
+    <li>ชี้ปุ่ม <b>เพิ่มเพื่อน LINE</b> เพื่อรับแจ้งสถานะทางไลน์</li>
+  </ol>
+  <div class="say">ลูกค้าเก็บลิงก์นี้ไว้ดูเองได้ตลอด ไม่ต้องทักมาถามว่าได้ที่หรือยัง โอนแล้วหรือยังค่ะ</div>
+</section>
+
+<!-- ================= ส่วน B ================= -->
+<div class="part-h" id="B"><span class="chip">ส่วน B</span><h2>มุมร้าน (หลังบ้าน)</h2></div>
+
+<section class="step" id="s5">
+  <div class="top"><div class="n">5</div><div>
+    <h3>ใบจองเข้ามา และโฮลเซลยืนยัน</h3>
+    <div class="where">หลังบ้าน · เมนูซ้าย <b>ใบจอง</b> → BK-2026-0007</div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/orders/aef1a47b-2cd1-4970-b465-28e87dd36892">เปิดใบจอง BK-2026-0007</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้ <b>ที่มา: ลูกค้าจองเองจากหน้าเว็บ</b> และ <b>เซล</b> ที่ดูแล</li>
+    <li>ชี้ <b>โฮลเซล: ทดสอบ wholesale · จองผ่านระบบ (API)</b></li>
+    <li>ชี้แถบเขียว <b>ยืนยันแล้ว · สร้างการเดินทาง TRIP-2026-0010 แล้ว</b></li>
+    <li>กด <span class="btn">เปิดการเดินทาง TRIP-2026-0010</span></li>
+  </ol>
+  <div class="say">ใบจองส่งไปถึงโฮลเซลเอง พอโฮลเซลกดยืนยัน ระบบเปิดแฟ้มทริปให้เลย ข้อมูลไม่ต้องพิมพ์ใหม่ค่ะ</div>
+</section>
+
+<section class="step" id="s6">
+  <div class="top"><div class="n">6</div><div>
+    <h3>แฟ้มทริป: ความพร้อมของทริป</h3>
+    <div class="where">TRIP-2026-0010 · แท็บ <b>รายละเอียด</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b">เปิด TRIP-2026-0010</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้แถบหัว: <b>ยอดรวม 113,697 · ชำระครบแล้ว · จบทริปแล้ว</b></li>
+    <li>ไล่แถวแท็บให้ลูกค้าเห็น: ใบเสนอราคา → ใบแจ้งหนี้ → ใบเสร็จ → ผู้เดินทาง → ห้องพัก → แพ้อาหาร → เนมแท็ก → ใบนัดหมาย → ภาพการเดินทาง → โฮลเซล → เซล</li>
+    <li>เลื่อนลงที่กล่อง <b>ความพร้อมของทริปนี้</b> ชี้เครื่องหมาย ✓ ทั้ง 9 ข้อ</li>
+  </ol>
+  <div class="say">ทุกงานของทริปอยู่ในแฟ้มเดียว ระบบติ๊กให้เองว่าอะไรเสร็จแล้ว อะไรยังค้าง ไม่ต้องจำเองค่ะ</div>
+</section>
+
+<section class="step" id="s7">
+  <div class="top"><div class="n">7</div><div>
+    <h3>ผู้เดินทาง 3 ท่าน</h3>
+    <div class="where">TRIP-2026-0010 · แท็บ <b>ผู้เดินทาง</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=travelers">เปิดแท็บผู้เดินทาง</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้รายชื่อ 3 คน ชื่อภาษาอังกฤษและเลขพาสปอร์ตอ่านจากรูปพาสปอร์ต</li>
+    <li>กด <span class="btn">คัดลอกรายชื่อส่งโฮลเซล</span> แล้วบอกว่าวางในไลน์โฮลเซลได้เลย</li>
+    <li>ชี้ปุ่ม <span class="btn">นำเข้าจาก Excel / CSV</span> สำหรับกรุ๊ปใหญ่</li>
+  </ol>
+  <div class="say">สแกนพาสปอร์ตทีละหลายเล่ม ไม่ต้องพิมพ์ชื่อเอง และส่งรายชื่อให้โฮลเซลได้ในคลิกเดียวค่ะ</div>
+</section>
+
+<section class="step" id="s8">
+  <div class="top"><div class="n">8</div><div>
+    <h3>ห้องพัก · แพ้อาหาร · เนมแท็ก · ใบนัดหมาย</h3>
+    <div class="where">TRIP-2026-0010 · 4 แท็บถัดกัน</div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=rooms">เปิดแท็บห้องพัก</a>
+  </div></div>
+  <ol class="do">
+    <li><b>ห้องพัก</b>: ห้อง TRP 1 ห้อง จัดครบ 3 คน · ชี้ปุ่มคัดลอก rooming list</li>
+    <li><b>แพ้อาหาร</b>: แจ้งแล้ว 3/3 ท่าน มีแพ้อาหาร 1 ท่าน (แพ้ถั่วลิสง) · ชี้ <span class="btn">คัดลอกสรุปการแพ้อาหาร</span></li>
+    <li><b>เนมแท็ก</b>: พรีวิวป้ายชื่อ 3 คน พร้อมพิมพ์</li>
+    <li><b>ใบนัดหมาย</b>: แนบไฟล์ใบนัดหมายไว้ให้ลูกค้าเปิดได้</li>
+  </ol>
+  <div class="say">งานจุกจิกก่อนเดินทางทำจากข้อมูลชุดเดียวกัน กรอกชื่อครั้งเดียว ระบบเอาไปใช้ต่อทุกงานค่ะ</div>
+</section>
+
+<section class="step" id="s9">
+  <div class="top"><div class="n">9</div><div>
+    <h3>เงินเข้า: ใบแจ้งหนี้ → สลิป → ใบเสร็จ</h3>
+    <div class="where">TRIP-2026-0010 · แท็บ <b>ใบแจ้งหนี้</b> และ <b>ใบเสร็จ</b> · เมนูซ้าย <b>รับสลิป</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=invoices">เปิดแท็บใบแจ้งหนี้</a>
+  </div></div>
+  <ol class="do">
+    <li>แท็บ <b>ใบแจ้งหนี้</b>: IV-2026-12-0009 ยอด 113,697 สถานะ <b>ชำระครบ</b></li>
+    <li>แท็บ <b>ใบเสร็จ</b>: RC-2026-12-0008 ออกให้เองหลังรับเงิน</li>
+    <li>เปิดเมนู <b>รับสลิป</b> แล้วบอกว่า วางสลิปด้วย Ctrl+V หรือลากไฟล์ ระบบหาใบแจ้งหนี้ที่ยอดตรงให้เอง และจับสลิปซ้ำได้</li>
+  </ol>
+  <a class="go" style="margin:0 18px 14px" target="_blank" href="https://agency-tour-tester.clixworks.co/app/payments">เปิดหน้ารับสลิป</a>
+  <div class="say">ลูกค้าส่งสลิปมา แอดมินแค่วาง ระบบจับคู่บิลและออกใบเสร็จให้ ไม่ต้องทำใน Word ค่ะ</div>
+</section>
+
+<section class="step" id="s10">
+  <div class="top"><div class="n">10</div><div>
+    <h3>เงินออก: จ่ายโฮลเซลยอดสุทธิ</h3>
+    <div class="where">TRIP-2026-0010 · แท็บ <b>โฮลเซล</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=supplier">เปิดแท็บโฮลเซล</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้ใบแจ้งหนี้โฮลเซล <b>INV-2569-0001</b> ที่เข้ามาเองทาง API</li>
+    <li>ชี้บรรทัด <b>ราคาขาย 113,697 − คอม 2,100 = 111,597</b> ยอดที่ร้านต้องโอน</li>
+    <li>ชี้สถานะ <b>ชำระแล้ว</b> และ <b>ใบเสร็จ RCP-2569-0001</b> ที่โฮลเซลส่งกลับมา</li>
+  </ol>
+  <div class="warn">กรอบสลิปด้านล่างยังขึ้น "รอโฮลเซลตรวจ" ไม่ตรงกับป้ายด้านบน ให้ชี้แค่ใบแจ้งหนี้กับใบเสร็จ</div>
+  <div class="say">คอมหักให้ตั้งแต่ในบิล ร้านโอนแค่ยอดสุทธิ ใบเสร็จของโฮลเซลก็เข้ามาในทริปเอง ไม่ต้องตามขอค่ะ</div>
+</section>
+
+<section class="step" id="s11">
+  <div class="top"><div class="n">11</div><div>
+    <h3>ออกหนังสือหัก ณ ที่จ่าย (50 ทวิ)</h3>
+    <div class="where">หลังบ้าน · เมนูซ้าย <b>หัก ณ ที่จ่าย</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/tax">เปิดหน้าหัก ณ ที่จ่าย</a>
+  </div></div>
+  <ol class="do">
+    <li>ชี้ใบล่าสุด <b>เล่ม 2569 เลขที่ 5 · ภ.ง.ด.53</b></li>
+    <li>ชี้ยอดหัก <b>3,347.91</b> (3% ของ 111,597) ระบบตั้งยอดจากบิลโฮลเซลให้</li>
+    <li>เปิดดูใบ ให้เห็นว่าออกบนฟอร์มกรมสรรพากร พร้อมพิมพ์</li>
+  </ol>
+  <div class="say">50 ทวิ ออกจากในทริปได้เลย เลขเล่มเลขที่รันให้เอง ไม่ต้องกรอกฟอร์มกระดาษค่ะ</div>
+</section>
+
+<section class="step" id="s12">
+  <div class="top"><div class="n">12</div><div>
+    <h3>ค่าคอมเซล · รูปทริป · จบทริป</h3>
+    <div class="where">TRIP-2026-0010 · แท็บ <b>เซล</b> และ <b>ภาพการเดินทาง</b> · แล้วไปเมนู <b>รายงาน</b></div>
+    <a class="go" target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/7df9dda1-eefb-4600-a7db-6d19ef87907b?tab=sales">เปิดแท็บเซล</a>
+  </div></div>
+  <ol class="do">
+    <li>แท็บ <b>เซล</b>: ค่าคอมเซล 200 × 3 = <b>600</b> จ่ายแล้ว</li>
+    <li>แท็บ <b>ภาพการเดินทาง</b>: รูปจากทริปเก็บไว้ในแฟ้ม ไม่อยู่ในมือถือไกด์</li>
+    <li>กลับแท็บ <b>รายละเอียด</b> ชี้ <b>จบทริปเมื่อ 18 ธ.ค. 69</b></li>
+    <li>ปิดท้ายที่เมนู <b>รายงาน</b>: ยอดค้างชำระ เงินเข้า กำไรต่อทริป ส่งออก Excel ได้</li>
+  </ol>
+  <a class="go" style="margin:0 18px 14px" target="_blank" href="https://agency-tour-tester.clixworks.co/app/reports">เปิดหน้ารายงาน</a>
+  <div class="box" style="margin:0 18px 16px">
+    <b>ตัวเลขของทริปนี้</b>
+    <table>
+      <tr><td>ลูกค้าจ่าย</td><td>113,697</td></tr>
+      <tr><td>ร้านโอนโฮลเซล (หักคอมแล้ว)</td><td>111,597</td></tr>
+      <tr><td>คอมจากโฮลเซล</td><td>2,100 (700 × 3)</td></tr>
+      <tr><td>ค่าคอมเซล</td><td>600</td></tr>
+      <tr><td>กำไรร้าน</td><td><b>1,500</b></td></tr>
+    </table>
+  </div>
+  <div class="say">จบหนึ่งทริป ร้านเห็นทันทีว่าได้กำไรเท่าไร จ่ายใครไปแล้วบ้าง ไม่ต้องรอทำบัญชีสิ้นเดือนค่ะ</div>
+</section>
+
+<div class="box" id="ask">
+  <h3>🙋 ถ้าลูกค้าถาม</h3>
+  <ul class="prep">
+    <li><b>ทัวร์ที่ร้านทำเอง ไม่ผ่านโฮลเซล?</b> เปิด <a target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/4661b3ea-16bd-4d66-bac4-a8ecbf3ae512">TRIP-2026-0008 ทริปญี่ปุ่น</a> หรือ <a target="_blank" href="https://agency-tour-tester.clixworks.co/p/246314d5-c67e-4663-b6f0-2d7d134ef7e1">ทัวร์เชียงราย</a></li>
+    <li><b>โฮลเซลที่ยังไม่ต่อ API?</b> เปิด <a target="_blank" href="https://agency-tour-tester.clixworks.co/app/bookings/3c5b6693-51ef-40fd-b742-a46adf26f78e">TRIP-2026-0009</a> ทริปเดียวกันที่ร้านกรอกเอง</li>
+    <li><b>ที่นั่งใกล้เต็ม จะรู้ได้ไง?</b> เมนู <a target="_blank" href="https://agency-tour-tester.clixworks.co/app/seat-watch">เฝ้าที่นั่ง</a> เตือนเข้าไลน์กลุ่มเซล</li>
+    <li><b>พนักงานเห็นข้อมูลได้แค่ไหน?</b> เมนู <a target="_blank" href="https://agency-tour-tester.clixworks.co/app/roles">บทบาทและสิทธิ์</a> และ <a target="_blank" href="https://agency-tour-tester.clixworks.co/app/audit">ประวัติการเปลี่ยนแปลง</a></li>
+  </ul>
+  <div class="warn" style="margin:10px 0 0">อย่าเปิดหน้า <b>ทัวร์ไฟไหม้</b> ตอนเดโม TRIP-2026-0010 ไปโผล่ในรายการนั้น เพราะทริปนี้ยังไม่ได้ระบุประเภท</div>
+</div>
+
+<p class="end">ข้อมูลทั้งหมดเป็นข้อมูลสมมติจากร้านทดสอบ BBT Tour · ClixTourAgency</p>
+</main>
+</body>
+</html>
